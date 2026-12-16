@@ -311,7 +311,7 @@ new p5(p5Instance => {
     // While paused no steps run, but forces are still recomputed so arrows follow dragged Bodies.
     scene.update(p.deltaTime / 1000)
     scene.draw(interaction.selected as Body | null)
-    const arrows = debugOverlay.legend()
+    const arrows = debugOverlay.drawn()
     scene.bodies.forEach(body => body.drawDebug(arrows))
     p.cursor(interaction.cursorAt(pointer(), scene.bodies))
     renderPauseButton()
