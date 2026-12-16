@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="stylesheet" href="styles.scss">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gravity simulator</title>
+  </head>
+  <body>
+    <div class="app d-flex flex-row">
+      <div class="canva w-75"></div>
+      <div class="panel d-flex flex-column flex-fill">
+        <div class="control-panel flex-column flex-fill flex-grow-1 w-100">
+          <div class="input-group mb-3">
+            <span class="input-group-text">Mass:</span>
+            <input type="text" class="form-control">
+          </div>
+        </div>
+        <div class="pause-panel d-inline-flex w-100">
+          <button class="pause-button btn btn-secondary w-100">
+            Pause
+          </button>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="main.ts"></script>
+  </body>
+</html>
