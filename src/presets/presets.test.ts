@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { ILLUSTRATIVE_PRESETS, PresetLoader, type Preset } from "./presets"
+import { ILLUSTRATIVE_PRESETS, PRESETS, PresetLoader, type Preset } from "./presets"
 import { step, type BodyState, type Vec2 } from "../physics/physics"
 import { bodyRadius } from "../physics/size"
 
@@ -126,8 +126,14 @@ describe("Illustrative presets", () => {
     expect(ILLUSTRATIVE_PRESETS.map(p => p.name)).toEqual(["Binary stars", "Figure-8", "Slingshot"])
     ILLUSTRATIVE_PRESETS.forEach(p => expect(p.kind).toBe("illustrative"))
   })
+})
 
-  it.each(ILLUSTRATIVE_PRESETS.map(p => [p.name, p] as const))("%s starts with no Bodies overlapping", (_, p) => {
+describe("Every Preset", () => {
+  it("is offered Real-data first, then Illustrative", () => {
+    expect(PRESETS.map(p => p.name)).toEqual(["Sun & Earth", "Earth & Moon", "Binary stars", "Figure-8", "Slingshot"])
+  })
+
+  it.each(PRESETS.map(p => [p.name, p] as const))("%s starts with no Bodies overlapping", (_, p) => {
     p.bodies.forEach((a, i) =>
       p.bodies.slice(i + 1).forEach(b => {
         expect(distance(a.position, b.position)).toBeGreaterThan(bodyRadius(a.mass) + bodyRadius(b.mass))
