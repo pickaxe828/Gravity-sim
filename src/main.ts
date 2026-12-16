@@ -2,8 +2,8 @@
 import 'bootstrap'
 
 import p5 from "p5"
-import { Entity } from "./utils/entity"
-import { EntityManager } from "./utils/manager"
+import { Body } from "./utils/body"
+import { Scene } from "./utils/scene"
 
 let debug = true
 let debugText = false
@@ -28,18 +28,18 @@ new p5(p5Instance => {
   let width = 0
   let height = 0
   
-  let entities = EntityManager.createEntityManager(p)
+  let scene = new Scene()
 
   // Setup
   p.setup = function setup() {
     width = document.getElementsByClassName("canva")[0].clientWidth
     height = p.windowHeight
     p.createCanvas(width, height)
-    entities.store = [
-      Entity.createEntity(p, p.createVector(width / 2, height / 2), 250),
-      Entity.createEntity(p, p.createVector(width / 2, height / 2 - 300), 10, p.createVector(2, 0)),
-      Entity.createEntity(p, p.createVector(width / 2, height / 2 - 318), 0.25, p.createVector(3, 0)),
-      // Entity.createEntity(p, p.createVector(width / 2, height / 2 + 285), 0.25, p.createVector(-2, 0))
+    scene.bodies = [
+      new Body(p, 250, p.createVector(width / 2, height / 2)),
+      new Body(p, 10, p.createVector(width / 2, height / 2 - 300), p.createVector(2, 0)),
+      new Body(p, 0.25, p.createVector(width / 2, height / 2 - 318), p.createVector(3, 0)),
+      // new Body(p, 0.25, p.createVector(width / 2, height / 2 + 285), p.createVector(-2, 0))
     ]
   }
   
@@ -47,17 +47,17 @@ new p5(p5Instance => {
   p.draw = function draw() {
     p.background("#212529")
     if (paused) {
-      entities.updateEditing()
-      entities.draw()
+      scene.updateEditing()
+      scene.draw()
     } else {
       // Update
-      entities.update()
+      scene.update()
       // Draw
-      entities.draw()
+      scene.draw()
       // Debug
       if (debug) {
-        entities.store.forEach(entity => {
-          entity.drawDebug(p, debug, debugText)
+        scene.bodies.forEach(body => {
+          body.drawDebug(p, debug, debugText)
         })
       }
     }
