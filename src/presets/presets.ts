@@ -79,20 +79,36 @@ function startOf(preset: Preset, centre: Vec2): BodyState[] {
 /** Loads Presets and remembers the last one, so Reset can return to its start. */
 export class PresetLoader {
   private last: Preset | null = null
+  private changed = false
 
   /** The last loaded Preset, or null if none has been loaded yet. */
   public get current(): Preset | null {
     return this.last
   }
 
+  /**
+   * Whether the Scene is a Modified scene: a Body has been moved or edited since the last Preset was
+   * loaded or Reset. Always false before any Preset is loaded, as there is no start to differ from.
+   */
+  public get modified(): boolean {
+    return this.last !== null && this.changed
+  }
+
+  /** Record that a Body was moved or edited, so the Scene no longer matches its Preset's start. */
+  public markModified() {
+    this.changed = true
+  }
+
   /** The start of `preset`, placed around `centre`; it becomes the Preset that Reset returns to. */
   public load(preset: Preset, centre: Vec2): BodyState[] {
     this.last = preset
+    this.changed = false
     return startOf(preset, centre)
   }
 
   /** The start of the last loaded Preset, placed around `centre`, or null if none has been loaded. */
   public reset(centre: Vec2): BodyState[] | null {
+    this.changed = false
     return this.last ? startOf(this.last, centre) : null
   }
 }

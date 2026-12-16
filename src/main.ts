@@ -10,6 +10,7 @@ import { DebugOverlay, type ArrowGroup } from "./debug/overlay"
 import { BACKGROUND } from "./render/colours"
 import { ILLUSTRATIVE_PRESETS, PresetLoader, type Preset } from "./presets/presets"
 import type { BodyState } from "./physics/physics"
+import { speedAndDirection } from "./interaction/edit"
 
 /** Selection, pause and drag state. Later tickets (editing, keyboard shortcuts) act on this too. */
 export const interaction = new Interaction()
@@ -122,6 +123,43 @@ presetList.replaceChildren(...ILLUSTRATIVE_PRESETS.map(preset => {
 resetBtn.addEventListener("click", resetScene)
 renderPresets()
 
+// Any drag or edit makes the Scene a Modified scene, until Reset or another Preset is loaded.
+interaction.onEdit(() => presets.markModified())
+
+const modifiedBadge = document.getElementsByClassName("modified-badge")[0] as HTMLElement
+/** Say "Modified" over the canvas while the Scene differs from its Preset's start. */
+function renderModified() {
+  modifiedBadge.hidden = !presets.modified
+}
+
+const editForm = document.getElementsByClassName("edit-body")[0] as HTMLFormElement
+const editInputs = {
+  mass: editForm.querySelector<HTMLInputElement>("[data-edit=mass]")!,
+  speed: editForm.querySelector<HTMLInputElement>("[data-edit=speed]")!,
+  direction: editForm.querySelector<HTMLInputElement>("[data-edit=direction]")!,
+}
+editForm.addEventListener("submit", event => event.preventDefault())
+editInputs.mass.addEventListener("input", () => interaction.editMass(editInputs.mass.valueAsNumber))
+const editVelocity = () => interaction.editVelocity({
+  speed: editInputs.speed.valueAsNumber,
+  direction: editInputs.direction.valueAsNumber,
+})
+editInputs.speed.addEventListener("input", editVelocity)
+editInputs.direction.addEventListener("input", editVelocity)
+
+/** Show the selected Body's mass, speed and direction in the edit fields, except the one being typed in. */
+function renderEditFields() {
+  const selected = interaction.selected
+  editForm.hidden = selected === null
+  if (!selected) return
+  const { speed, direction } = speedAndDirection(selected.velocity)
+  const shown = { mass: selected.mass, speed, direction }
+  for (const key of ["mass", "speed", "direction"] as const) {
+    const input = editInputs[key]
+    if (document.activeElement !== input) input.value = String(Number(shown[key].toPrecision(4)))
+  }
+}
+
 new p5(p5Instance => {
   const p = p5Instance as unknown as p5
   
@@ -177,6 +215,8 @@ new p5(p5Instance => {
     p.cursor(interaction.cursorAt(pointer(), scene.bodies))
     renderPauseButton()
     renderReadouts(scene)
+    renderEditFields()
+    renderModified()
   }
 
   p.windowResized = function windowResized() {

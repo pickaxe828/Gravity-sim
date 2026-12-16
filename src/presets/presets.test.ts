@@ -159,3 +159,43 @@ describe("Slingshot", () => {
     expect(speed(bodies[light])).toBeGreaterThan(1.2 * speed(start[light]))
   })
 })
+
+describe("Modified scene", () => {
+  const centre = { x: 0, y: 0 }
+
+  it("is not Modified straight after a Preset is loaded", () => {
+    const loader = new PresetLoader()
+    loader.load(preset("Binary stars"), centre)
+
+    expect(loader.modified).toBe(false)
+  })
+
+  it("is Modified once a Body is moved or edited, until Reset", () => {
+    const loader = new PresetLoader()
+    loader.load(preset("Binary stars"), centre)
+
+    loader.markModified()
+    expect(loader.modified).toBe(true)
+
+    loader.reset(centre)
+    expect(loader.modified).toBe(false)
+  })
+
+  it("is no longer Modified when another Preset is loaded", () => {
+    const loader = new PresetLoader()
+    loader.load(preset("Binary stars"), centre)
+    loader.markModified()
+
+    loader.load(preset("Slingshot"), centre)
+
+    expect(loader.modified).toBe(false)
+  })
+
+  it("is never Modified when no Preset has been loaded, as there is no start to differ from", () => {
+    const loader = new PresetLoader()
+
+    loader.markModified()
+
+    expect(loader.modified).toBe(false)
+  })
+})
