@@ -24,13 +24,16 @@ pauseBtn.addEventListener("click", () => {
 new p5(p5Instance => {
   const p = p5Instance as unknown as p5
   
-  let width = document.getElementsByClassName("canva")[0].clientWidth
-  let height = p.windowHeight
+  // Sizes are read in setup(): from p5 1.11 windowWidth/windowHeight are still 0 in the sketch body.
+  let width = 0
+  let height = 0
   
   let entities = EntityManager.createEntityManager(p)
 
   // Setup
   p.setup = function setup() {
+    width = document.getElementsByClassName("canva")[0].clientWidth
+    height = p.windowHeight
     p.createCanvas(width, height)
     entities.store = [
       Entity.createEntity(p, p.createVector(width / 2, height / 2), 250),

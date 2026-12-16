@@ -1,6 +1,5 @@
 // Import all of Bootstrap's CSS
-@import "~bootstrap/scss/bootstrap";
-@import "~bootstrap/scss/_utilities.scss";
+@use "bootstrap/scss/bootstrap";
 
 html,
 body,
