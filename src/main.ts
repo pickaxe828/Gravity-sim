@@ -12,6 +12,7 @@ import { ILLUSTRATIVE_PRESETS, PresetLoader, REAL_DATA_PRESETS, type Preset } fr
 import { sceneCaption } from "./presets/caption"
 import type { BodyState } from "./physics/physics"
 import { speedAndDirection } from "./interaction/edit"
+import { isTypingTarget, SHORTCUTS, shortcutFor, type ShortcutAction } from "./interaction/shortcuts"
 
 /** Selection, pause and drag state. Later tickets (editing, keyboard shortcuts) act on this too. */
 export const interaction = new Interaction()
@@ -168,6 +169,70 @@ function renderEditFields() {
     if (document.activeElement !== input) input.value = String(Number(shown[key].toPrecision(4)))
   }
 }
+
+/** Carry out a keyboard shortcut. */
+function runShortcut(action: ShortcutAction) {
+  switch (action.type) {
+    case "togglePause": interaction.togglePause(); break
+    case "reset": resetScene(); break
+    case "toggleArrows": debugOverlay.toggle(action.group); break
+    case "deselect":
+      interaction.selected = null
+      showShortcuts(false)
+      break
+    case "loadPreset": {
+      const preset = ALL_PRESETS.find(p => p.name === action.preset)
+      if (preset) loadPreset(preset)
+      break
+    }
+  }
+}
+
+document.addEventListener("keydown", event => {
+  const action = shortcutFor({
+    key: event.key,
+    typing: isTypingTarget(document.activeElement as HTMLElement | null),
+    repeat: event.repeat,
+    ctrlKey: event.ctrlKey,
+    metaKey: event.metaKey,
+    altKey: event.altKey,
+  })
+  if (!action) return
+  // Stops Space from also clicking a focused button or scrolling the page.
+  event.preventDefault()
+  runShortcut(action)
+})
+
+/** The "?" popover: the shortcut list, built from SHORTCUTS so it always lists every one. */
+function shortcutHelp(): HTMLElement {
+  const list = document.createElement("dl")
+  list.className = "shortcut-list small mb-0"
+  for (const { label, description } of SHORTCUTS) {
+    const key = document.createElement("dt")
+    const kbd = document.createElement("kbd")
+    kbd.textContent = label
+    key.append(kbd)
+    const what = document.createElement("dd")
+    what.textContent = description
+    list.append(key, what)
+  }
+  return list
+}
+
+const shortcutsBtn = document.getElementsByClassName("shortcuts-button")[0] as HTMLButtonElement
+const shortcutsPopover = document.getElementsByClassName("shortcuts-popover")[0] as HTMLElement
+shortcutsPopover.querySelector(".card-body")!.append(shortcutHelp())
+
+function showShortcuts(shown: boolean) {
+  shortcutsPopover.hidden = !shown
+  shortcutsBtn.setAttribute("aria-expanded", String(shown))
+}
+shortcutsBtn.addEventListener("click", () => showShortcuts(shortcutsPopover.hidden !== false))
+// Close on any click outside the popover and its button.
+document.addEventListener("click", event => {
+  const target = event.target as Node
+  if (!shortcutsPopover.contains(target) && !shortcutsBtn.contains(target)) showShortcuts(false)
+})
 
 new p5(p5Instance => {
   const p = p5Instance as unknown as p5

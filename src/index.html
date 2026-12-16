@@ -59,10 +59,17 @@
             <ul class="arrow-legend list-unstyled small mt-2 mb-0" aria-label="Arrow colours"></ul>
           </div>
         </div>
-        <div class="pause-panel d-inline-flex w-100">
-          <button class="pause-button btn btn-secondary w-100">
+        <div class="pause-panel d-inline-flex w-100 gap-2">
+          <button class="pause-button btn btn-secondary flex-grow-1">
             Pause
           </button>
+          <button type="button" class="shortcuts-button btn btn-outline-secondary" aria-label="Keyboard shortcuts"
+            title="Keyboard shortcuts" aria-expanded="false" aria-controls="shortcuts-popover">?</button>
+          <div id="shortcuts-popover" class="shortcuts-popover card shadow" role="dialog" aria-label="Keyboard shortcuts" hidden>
+            <div class="card-body">
+              <h2 class="h6 card-title">Keyboard shortcuts</h2>
+            </div>
+          </div>
         </div>
       </div>
     </div>
