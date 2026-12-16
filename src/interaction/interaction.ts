@@ -10,9 +10,12 @@ export function bodyAt<B extends BodyState>(point: Vec2, bodies: readonly B[]): 
   return null
 }
 
-/** Pointer interaction with the Scene: which Body is selected, whether it is paused, and dragging. */
-export class Interaction {
-  public selected: BodyState | null = null
+/**
+ * Pointer interaction with the Scene: which Body is selected, whether it is paused, and dragging.
+ * `B` is the type of Body in the Scene, so the selection comes back as that type.
+ */
+export class Interaction<B extends BodyState = BodyState> {
+  public selected: B | null = null
   public paused = false
   /** Offset from the pointer to the grabbed Body's centre, while a drag is in progress. */
   private grab: Vec2 | null = null
@@ -32,7 +35,7 @@ export class Interaction {
   }
 
   /** Pointer pressed on the canvas. */
-  public press(point: Vec2, bodies: readonly BodyState[]) {
+  public press(point: Vec2, bodies: readonly B[]) {
     this.selected = bodyAt(point, bodies)
     if (this.selected) {
       this.paused = true
