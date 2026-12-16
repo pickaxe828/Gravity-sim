@@ -8,7 +8,8 @@ import { Interaction } from "./interaction/interaction"
 import { bodyReadouts } from "./interaction/readouts"
 import { DebugOverlay, type ArrowGroup } from "./debug/overlay"
 import { BACKGROUND } from "./render/colours"
-import { ILLUSTRATIVE_PRESETS, PresetLoader, type Preset } from "./presets/presets"
+import { ILLUSTRATIVE_PRESETS, PresetLoader, REAL_DATA_PRESETS, type Preset } from "./presets/presets"
+import { sceneCaption } from "./presets/caption"
 import type { BodyState } from "./physics/physics"
 
 /** Selection, pause and drag state. Later tickets (editing, keyboard shortcuts) act on this too. */
@@ -89,18 +90,32 @@ let replaceScene: (states: BodyState[]) => void = () => {}
 /** Centre of the canvas, where Presets are placed. */
 let sceneCentre = () => ({ x: 0, y: 0 })
 
+/** Every Preset offered in the panel, in display order: Real-data first, then Illustrative. */
+const ALL_PRESETS: readonly Preset[] = [...REAL_DATA_PRESETS, ...ILLUSTRATIVE_PRESETS]
+
+const captionEl = document.getElementsByClassName("scene-caption")[0] as HTMLElement
+
+/** The caption on the canvas. The only place caption text reaches the page; #11 extends sceneCaption. */
+function renderCaption() {
+  const caption = sceneCaption(presets.current)
+  captionEl.hidden = caption === null
+  captionEl.textContent = caption ?? ""
+}
+
 /** Show which Preset is loaded, and allow Reset once one is. */
 function renderPresets() {
   presetList.querySelectorAll<HTMLButtonElement>("button").forEach((button, i) => {
-    const active = ILLUSTRATIVE_PRESETS[i] === presets.current
+    const active = ALL_PRESETS[i] === presets.current
     button.classList.toggle("active", active)
     button.setAttribute("aria-pressed", String(active))
   })
   resetBtn.disabled = presets.current === null
+  renderCaption()
 }
 
 /** Load a Preset, replacing the Scene. Keyboard shortcuts (#13) call this too. */
 export function loadPreset(preset: Preset) {
+  scene.G = preset.G
   replaceScene(presets.load(preset, sceneCentre()))
   renderPresets()
 }
@@ -111,7 +126,7 @@ export function resetScene() {
   if (start) replaceScene(start)
 }
 
-presetList.replaceChildren(...ILLUSTRATIVE_PRESETS.map(preset => {
+presetList.replaceChildren(...ALL_PRESETS.map(preset => {
   const button = document.createElement("button")
   button.type = "button"
   button.className = "btn btn-outline-primary btn-sm"
@@ -144,13 +159,8 @@ new p5(p5Instance => {
       scene.bodies = states.map(s =>
         new Body(p, s.mass, p.createVector(s.position.x, s.position.y), p.createVector(s.velocity.x, s.velocity.y)))
     }
-    // Starting Scene until a Real-data preset becomes the default (#10).
-    scene.bodies = [
-      new Body(p, 250, p.createVector(width / 2, height / 2)),
-      new Body(p, 10, p.createVector(width / 2, height / 2 - 300), p.createVector(2, 0)),
-      new Body(p, 0.25, p.createVector(width / 2, height / 2 - 318), p.createVector(3, 0)),
-      // new Body(p, 0.25, p.createVector(width / 2, height / 2 + 285), p.createVector(-2, 0))
-    ]
+    // The first Real-data preset (Sun & Earth) is the starting Scene.
+    loadPreset(REAL_DATA_PRESETS[0])
   }
 
   p.mouseDragged = function mouseDragged() {

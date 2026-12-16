@@ -30,6 +30,7 @@ function run(bodies: readonly BodyState[], steps: number): BodyState[] {
 const twoBodies: Preset = {
   name: "Test pair",
   kind: "illustrative",
+  G: 5,
   bodies: [
     { mass: 10, position: { x: -100, y: 0 }, velocity: { x: 0, y: 1 } },
     { mass: 20, position: { x: 50, y: 20 }, velocity: { x: 0, y: -0.5 } },
