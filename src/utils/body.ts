@@ -2,6 +2,7 @@ import p5 from "p5"
 
 import { drawArrow } from "./arrow"
 import { integrate, sumForces, type BodyState, type Vec2 } from "../physics/physics"
+import type { LegendEntry } from "../debug/overlay"
 
 const debugArrowScale = 20
 const trailSize = 5
@@ -77,18 +78,24 @@ export class Body implements BodyState {
     }
   }
 
-  public drawDebug(p: p5, debug: boolean = false, debugText: boolean = false) {
-    if (debug) {
-      this.forces.forEach((force: p5.Vector) => {
-        drawArrow(p, this.position, force, p.color(100, 100, 100), debugArrowScale)
-      })
-      drawArrow(p, this.position, this.netForce, p.color(0, 0, 255), debugArrowScale)
-      drawArrow(p, this.position, this.acceleration, p.color(255, 0, 0), debugArrowScale)
-      drawArrow(p, this.position, this.velocity, p.color(0, 255, 0), debugArrowScale)
-    }
-    if (debugText) {
-      this.p.text(`M: ${this.mass} \nnetF: ${this.netForce.mag().toPrecision(4)} \na: ${this.acceleration.mag().toPrecision(4)} \nv: ${this.velocity.mag().toPrecision(4)} \np: (${this.position.x.toPrecision(4)}, ${this.position.y.toPrecision(4) })`,
-      this.position.x + 10, this.position.y + 10)
-    }
+  /** Draw the given debug arrows; later legend entries are drawn first, so velocity ends up on top. */
+  public drawDebug(arrows: LegendEntry[]) {
+    ;[...arrows].reverse().forEach(({ kind, color }) => {
+      const c = this.p.color(color)
+      switch (kind) {
+        case "pull":
+          this.forces.forEach(force => drawArrow(this.p, this.position, force, c, debugArrowScale))
+          break
+        case "netForce":
+          drawArrow(this.p, this.position, this.netForce, c, debugArrowScale)
+          break
+        case "acceleration":
+          drawArrow(this.p, this.position, this.acceleration, c, debugArrowScale)
+          break
+        case "velocity":
+          drawArrow(this.p, this.position, this.velocity, c, debugArrowScale)
+          break
+      }
+    })
   }
 }
