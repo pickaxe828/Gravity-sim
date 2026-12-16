@@ -86,7 +86,7 @@ Shortcuts are ignored while you type in an edit field, while a key is held down,
 git clone https://github.com/pickaxe828/Gravity-sim.git
 cd Gravity-sim
 pnpm install    # install dependencies
-pnpm dev        # dev server on http://localhost:8080/
+pnpm dev        # dev server, usually on http://localhost:8080/ (Vite prints the URL)
 pnpm test       # unit tests (Vitest)
 pnpm build      # type-check, then production build into dist/
 pnpm serve      # preview the production build (Vite prints the URL)
