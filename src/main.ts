@@ -1,5 +1,5 @@
 // Import all of Bootstrap's JS
-import * as bootstrap from 'bootstrap'
+import 'bootstrap'
 
 import p5 from "p5"
 import { Entity } from "./utils/entity"
@@ -21,19 +21,17 @@ pauseBtn.addEventListener("click", () => {
   }
 })
 
-const _app = new p5(p5Instance => {
+new p5(p5Instance => {
   const p = p5Instance as unknown as p5
   
   let width = document.getElementsByClassName("canva")[0].clientWidth
   let height = p.windowHeight
   
-  let canva: p5.Renderer
-  
   let entities = EntityManager.createEntityManager(p)
 
   // Setup
   p.setup = function setup() {
-    canva = p.createCanvas(width, height)
+    p.createCanvas(width, height)
     entities.store = [
       Entity.createEntity(p, p.createVector(width / 2, height / 2), 250),
       Entity.createEntity(p, p.createVector(width / 2, height / 2 - 300), 10, p.createVector(2, 0)),
