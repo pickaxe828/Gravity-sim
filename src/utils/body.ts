@@ -1,7 +1,10 @@
 import p5 from "p5"
 
 import { drawArrow } from "./arrow"
+import { bodyColour, trailAlpha } from "../render/colours"
 import { sumForces, type BodyState, type Vec2 } from "../physics/physics"
+import type { LegendEntry } from "../debug/overlay"
+import { bodyRadius, isPointOnBody } from "../physics/size"
 
 const debugArrowScale = 20
 const trailSize = 5
@@ -16,6 +19,8 @@ export class Body implements BodyState {
   public netForce = new p5.Vector()
   public acceleration = new p5.Vector()
   public positionHistory: p5.Vector[] = []
+  /** Fill colour for the Body and its trail; the Scene sets it from the palette. */
+  public colour: string = bodyColour(0)
 
   constructor(
     public p: p5,
@@ -44,12 +49,14 @@ export class Body implements BodyState {
   }
 
   public drawTrail() {
-    if (this.positionHistory.length > trailLength) {
+    while (this.positionHistory.length > trailLength) {
       this.positionHistory.shift();
     }
+    const colour = this.p.color(this.colour)
     this.positionHistory.forEach((position: p5.Vector, index: number) => {
       this.p.push()
-      this.p.fill(0, 0, 0, index / trailLength * 255)
+      colour.setAlpha(trailAlpha(index, this.positionHistory.length))
+      this.p.fill(colour)
       this.p.noStroke()
       this.p.ellipse(position.x, position.y, trailSize, trailSize);
       this.p.pop()
@@ -58,12 +65,17 @@ export class Body implements BodyState {
 
   public draw() {
     this.drawTrail()
-    this.p.ellipse(this.position.x, this.position.y, this.mass, this.mass)
+    const diameter = bodyRadius(this.mass) * 2
+    this.p.push()
+    this.p.fill(this.colour)
+    this.p.noStroke()
+    this.p.ellipse(this.position.x, this.position.y, diameter, diameter)
+    this.p.pop()
   }
 
   public dragUpdate() {
     //check if mouse is over the ellipse
-    if (this.p.mouseIsPressed && !this.dragging && this.p.dist(this.position.x, this.position.y, this.p.mouseX, this.p.mouseY) < this.mass) {
+    if (this.p.mouseIsPressed && !this.dragging && isPointOnBody(this, { x: this.p.mouseX, y: this.p.mouseY })) {
       this.dragging = true
       this.dragOffset = {
         x: this.position.x - this.p.mouseX,
@@ -79,18 +91,24 @@ export class Body implements BodyState {
     }
   }
 
-  public drawDebug(p: p5, debug: boolean = false, debugText: boolean = false) {
-    if (debug) {
-      this.forces.forEach((force: p5.Vector) => {
-        drawArrow(p, this.position, force, p.color(100, 100, 100), debugArrowScale)
-      })
-      drawArrow(p, this.position, this.netForce, p.color(0, 0, 255), debugArrowScale)
-      drawArrow(p, this.position, this.acceleration, p.color(255, 0, 0), debugArrowScale)
-      drawArrow(p, this.position, this.velocity, p.color(0, 255, 0), debugArrowScale)
-    }
-    if (debugText) {
-      this.p.text(`M: ${this.mass} \nnetF: ${this.netForce.mag().toPrecision(4)} \na: ${this.acceleration.mag().toPrecision(4)} \nv: ${this.velocity.mag().toPrecision(4)} \np: (${this.position.x.toPrecision(4)}, ${this.position.y.toPrecision(4) })`,
-      this.position.x + 10, this.position.y + 10)
-    }
+  /** Draw the given debug arrows; later legend entries are drawn first, so velocity ends up on top. */
+  public drawDebug(arrows: LegendEntry[]) {
+    ;[...arrows].reverse().forEach(({ kind, color }) => {
+      const c = this.p.color(color)
+      switch (kind) {
+        case "pull":
+          this.forces.forEach(force => drawArrow(this.p, this.position, force, c, debugArrowScale))
+          break
+        case "netForce":
+          drawArrow(this.p, this.position, this.netForce, c, debugArrowScale)
+          break
+        case "acceleration":
+          drawArrow(this.p, this.position, this.acceleration, c, debugArrowScale)
+          break
+        case "velocity":
+          drawArrow(this.p, this.position, this.velocity, c, debugArrowScale)
+          break
+      }
+    })
   }
 }

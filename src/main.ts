@@ -4,12 +4,42 @@ import 'bootstrap'
 import p5 from "p5"
 import { Body } from "./utils/body"
 import { Scene } from "./utils/scene"
+import { DebugOverlay, type ArrowGroup } from "./debug/overlay"
+import { BACKGROUND } from "./render/colours"
 
-let debug = true
-let debugText = false
 let paused = false
 
 const scene = new Scene()
+
+/** Which debug arrows are drawn. Flip it with `debugOverlay.toggle(...)`; the panel follows. */
+export const debugOverlay = new DebugOverlay()
+
+const arrowToggles = document.querySelectorAll<HTMLInputElement>("input[data-arrow-group]")
+const legendList = document.getElementsByClassName("arrow-legend")[0] as HTMLUListElement
+
+function renderLegend() {
+  legendList.replaceChildren(...debugOverlay.legend().map(({ label, color }) => {
+    const item = document.createElement("li")
+    const swatch = document.createElement("span")
+    swatch.className = "arrow-swatch"
+    swatch.style.backgroundColor = color
+    item.append(swatch, label)
+    return item
+  }))
+}
+
+arrowToggles.forEach(input => {
+  const group = input.dataset.arrowGroup as ArrowGroup
+  input.checked = debugOverlay.isShown(group)
+  input.addEventListener("change", () => debugOverlay.set(group, input.checked))
+})
+debugOverlay.onChange((group, shown) => {
+  arrowToggles.forEach(input => {
+    if (input.dataset.arrowGroup === group) input.checked = shown
+  })
+  renderLegend()
+})
+renderLegend()
 
 let pauseBtn = document.getElementsByClassName("pause-button")[0] as HTMLButtonElement
 pauseBtn.addEventListener("click", () => {
@@ -47,22 +77,15 @@ new p5(p5Instance => {
   
   // Main loop
   p.draw = function draw() {
-    p.background("#212529")
+    p.background(BACKGROUND)
     if (paused) {
       scene.updateEditing()
-      scene.draw()
     } else {
-      // Update
       scene.update(p.deltaTime / 1000)
-      // Draw
-      scene.draw()
-      // Debug
-      if (debug) {
-        scene.bodies.forEach(body => {
-          body.drawDebug(p, debug, debugText)
-        })
-      }
     }
+    scene.draw()
+    const arrows = debugOverlay.legend()
+    scene.bodies.forEach(body => body.drawDebug(arrows))
   }
 
   p.windowResized = function windowResized() {
