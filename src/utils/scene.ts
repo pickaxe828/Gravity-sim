@@ -29,7 +29,6 @@ export class Scene {
 
   /** Advance the Scene by the real time since the last frame, in as many fixed steps as that time requires. */
   public update(elapsedSeconds: number) {
-    this.bodies.forEach(body => body.updateEditing())
     const steps = this.clock.tick(elapsedSeconds)
     const options = { G: this.G, softening: this.softening }
     for (let i = 0; i < steps; i++) {
@@ -40,11 +39,8 @@ export class Scene {
     this.bodies.forEach((body, i) => body.setForces(forces[i]))
   }
 
-  public updateEditing() {
-    this.bodies.forEach(body => body.updateEditing())
-  }
-
-  public draw() {
-    this.bodies.forEach(body => body.draw())
+  /** Draw every Body, outlining the selected one. */
+  public draw(selected: Body | null = null) {
+    this.bodies.forEach(body => body.draw(body === selected))
   }
 }

@@ -4,10 +4,13 @@ import 'bootstrap'
 import p5 from "p5"
 import { Body } from "./utils/body"
 import { Scene } from "./utils/scene"
+import { Interaction } from "./interaction/interaction"
+import { bodyReadouts } from "./interaction/readouts"
 import { DebugOverlay, type ArrowGroup } from "./debug/overlay"
 import { BACKGROUND } from "./render/colours"
 
-let paused = false
+/** Selection, pause and drag state. Later tickets (editing, keyboard shortcuts) act on this too. */
+export const interaction = new Interaction()
 
 const scene = new Scene()
 
@@ -41,19 +44,37 @@ debugOverlay.onChange((group, shown) => {
 })
 renderLegend()
 
-let pauseBtn = document.getElementsByClassName("pause-button")[0] as HTMLButtonElement
-pauseBtn.addEventListener("click", () => {
-  paused = !paused
-  if (paused) scene.clock.pause()
-  else scene.clock.resume()
-  if (paused) {
-    pauseBtn.innerHTML = "Resume"
-    pauseBtn.classList.replace("btn-secondary", "btn-primary")
-  } else {
-    pauseBtn.innerHTML = "Pause"
-    pauseBtn.classList.replace("btn-primary", "btn-secondary")
+const pauseBtn = document.getElementsByClassName("pause-button")[0] as HTMLButtonElement
+const readoutsEl = document.getElementsByClassName("readouts")[0] as HTMLElement
+const noSelectionEl = document.getElementsByClassName("no-selection")[0] as HTMLElement
+
+pauseBtn.addEventListener("click", () => interaction.togglePause())
+
+let shownPaused: boolean | null = null
+/** Keep the pause button in step with the pause state, whatever changed it. */
+function renderPauseButton() {
+  if (shownPaused === interaction.paused) return
+  shownPaused = interaction.paused
+  pauseBtn.textContent = interaction.paused ? "Resume" : "Pause"
+  pauseBtn.classList.toggle("btn-primary", interaction.paused)
+  pauseBtn.classList.toggle("btn-secondary", !interaction.paused)
+}
+
+/** Show the selected Body's live values in the panel. */
+function renderReadouts(scene: Scene) {
+  const selected = interaction.selected
+  noSelectionEl.hidden = selected !== null
+  readoutsEl.hidden = selected === null
+  if (!selected) return
+  const rows = bodyReadouts(scene.bodies, selected, scene.G, scene.softening)
+  if (readoutsEl.childElementCount !== rows.length * 2) {
+    readoutsEl.replaceChildren(...rows.flatMap(() => [document.createElement("dt"), document.createElement("dd")]))
   }
-})
+  rows.forEach((row, i) => {
+    readoutsEl.children[i * 2].textContent = row.label
+    readoutsEl.children[i * 2 + 1].textContent = `${row.value.toPrecision(4)} ${row.unit}`
+  })
+}
 
 new p5(p5Instance => {
   const p = p5Instance as unknown as p5
@@ -61,12 +82,15 @@ new p5(p5Instance => {
   // Sizes are read in setup(): from p5 1.11 windowWidth/windowHeight are still 0 in the sketch body.
   let width = 0
   let height = 0
+  const pointer = () => ({ x: p.mouseX, y: p.mouseY })
 
   // Setup
   p.setup = function setup() {
     width = document.getElementsByClassName("canva")[0].clientWidth
     height = p.windowHeight
-    p.createCanvas(width, height)
+    const canvas = p.createCanvas(width, height)
+    // Presses only count on the canvas, so the panel's buttons don't change the selection.
+    canvas.mousePressed(() => interaction.press(pointer(), scene.bodies))
     scene.bodies = [
       new Body(p, 250, p.createVector(width / 2, height / 2)),
       new Body(p, 10, p.createVector(width / 2, height / 2 - 300), p.createVector(2, 0)),
@@ -74,18 +98,31 @@ new p5(p5Instance => {
       // new Body(p, 0.25, p.createVector(width / 2, height / 2 + 285), p.createVector(-2, 0))
     ]
   }
+
+  p.mouseDragged = function mouseDragged() {
+    interaction.drag(pointer())
+  }
+
+  p.mouseReleased = function mouseReleased() {
+    interaction.release()
+  }
   
   // Main loop
   p.draw = function draw() {
     p.background(BACKGROUND)
-    if (paused) {
-      scene.updateEditing()
-    } else {
-      scene.update(p.deltaTime / 1000)
+    // The clock follows the pause state, whatever changed it (button, grabbing a Body, shortcuts).
+    if (interaction.paused !== scene.clock.paused) {
+      if (interaction.paused) scene.clock.pause()
+      else scene.clock.resume()
     }
-    scene.draw()
+    // While paused no steps run, but forces are still recomputed so arrows follow dragged Bodies.
+    scene.update(p.deltaTime / 1000)
+    scene.draw(interaction.selected as Body | null)
     const arrows = debugOverlay.legend()
     scene.bodies.forEach(body => body.drawDebug(arrows))
+    p.cursor(interaction.cursorAt(pointer(), scene.bodies))
+    renderPauseButton()
+    renderReadouts(scene)
   }
 
   p.windowResized = function windowResized() {
