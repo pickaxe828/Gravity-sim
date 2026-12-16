@@ -3,6 +3,7 @@ import p5 from "p5"
 import { drawArrow } from "./arrow"
 import { bodyColour, trailAlpha } from "../render/colours"
 import { integrate, sumForces, type BodyState, type Vec2 } from "../physics/physics"
+import { bodyRadius, isPointOnBody } from "../physics/size"
 
 const debugArrowScale = 20
 const trailSize = 5
@@ -61,16 +62,17 @@ export class Body implements BodyState {
 
   public draw() {
     this.drawTrail()
+    const diameter = bodyRadius(this.mass) * 2
     this.p.push()
     this.p.fill(this.colour)
     this.p.noStroke()
-    this.p.ellipse(this.position.x, this.position.y, this.mass, this.mass)
+    this.p.ellipse(this.position.x, this.position.y, diameter, diameter)
     this.p.pop()
   }
 
   public dragUpdate() {
     //check if mouse is over the ellipse
-    if (this.p.mouseIsPressed && !this.dragging && this.p.dist(this.position.x, this.position.y, this.p.mouseX, this.p.mouseY) < this.mass) {
+    if (this.p.mouseIsPressed && !this.dragging && isPointOnBody(this, { x: this.p.mouseX, y: this.p.mouseY })) {
       this.dragging = true
       this.dragOffset = {
         x: this.position.x - this.p.mouseX,
