@@ -76,3 +76,17 @@ button {
 .preset-panel button {
   margin: 0;
 }
+
+// The canvas caption sits over the canvas's bottom-left corner.
+.canva {
+  position: relative;
+}
+
+.scene-caption {
+  position: absolute;
+  left: 0.8rem;
+  bottom: 0.8rem;
+  margin: 0;
+  color: var(--bs-secondary-color);
+  pointer-events: none;
+}
