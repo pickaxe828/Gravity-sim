@@ -19,6 +19,7 @@ button {
 }
 
 .pause-panel {
+  position: relative;
   border-top: 2px solid var(--bs-border-color);
 }
 
@@ -107,4 +108,26 @@ button {
   margin: 0;
   color: var(--bs-secondary-color);
   pointer-events: none;
+}
+
+// The "?" popover's shortcut list: key on the left, what it does on the right.
+.shortcut-list {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.3rem 0.75rem;
+  align-items: baseline;
+
+  dt, dd {
+    margin: 0;
+    font-weight: normal;
+  }
+}
+
+// The "?" popover opens above the pause bar, against the panel's right edge.
+.shortcuts-popover {
+  position: absolute;
+  right: 0.8rem;
+  bottom: 100%;
+  width: 17rem;
+  z-index: 10;
 }
