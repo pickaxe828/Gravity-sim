@@ -3,7 +3,7 @@ import p5 from "p5"
 import { drawArrow } from "./arrow"
 import { bodyColour, trailAlpha } from "../render/colours"
 import { sumForces, type BodyState, type Vec2 } from "../physics/physics"
-import type { LegendEntry } from "../debug/overlay"
+import type { DrawnArrow } from "../debug/overlay"
 import { bodyRadius } from "../physics/size"
 
 const debugArrowScale = 20
@@ -81,23 +81,11 @@ export class Body implements BodyState {
   }
 
   /** Draw the given debug arrows; later legend entries are drawn first, so velocity ends up on top. */
-  public drawDebug(arrows: LegendEntry[]) {
-    ;[...arrows].reverse().forEach(({ kind, color }) => {
-      const c = this.p.color(color)
-      switch (kind) {
-        case "pull":
-          this.forces.forEach(force => drawArrow(this.p, this.position, force, c, debugArrowScale))
-          break
-        case "netForce":
-          drawArrow(this.p, this.position, this.netForce, c, debugArrowScale)
-          break
-        case "acceleration":
-          drawArrow(this.p, this.position, this.acceleration, c, debugArrowScale)
-          break
-        case "velocity":
-          drawArrow(this.p, this.position, this.velocity, c, debugArrowScale)
-          break
-      }
+  public drawDebug(arrows: readonly DrawnArrow[]) {
+    ;[...arrows].reverse().forEach(arrow => {
+      const c = this.p.color(arrow.color)
+      arrow.vectors(this).forEach(v =>
+        drawArrow(this.p, this.position, this.p.createVector(v.x, v.y), c, debugArrowScale))
     })
   }
 }

@@ -5,7 +5,7 @@
 
 import { DEFAULT_G, DEFAULT_SOFTENING, type BodyState, type Vec2 } from "../physics/physics"
 import { STEPS_PER_SECOND } from "../physics/timestep"
-import type { Scale } from "./scale"
+import { DAY, type Scale } from "./scale"
 
 interface PresetBase {
   name: string
@@ -82,9 +82,6 @@ const slingshot: Preset = {
     { mass: 1, position: { x: 350, y: 300 }, velocity: { x: 0, y: -2.6 } },
   ],
 }
-
-/** Seconds in a day. */
-const DAY = 86_400
 
 interface RealPair {
   name: string
@@ -172,6 +169,12 @@ export const REAL_DATA_PRESETS: readonly RealDataPreset[] = [sunAndEarth, earthA
 
 /** The Illustrative presets offered in the panel, in display order. */
 export const ILLUSTRATIVE_PRESETS: readonly IllustrativePreset[] = [binaryStars, figure8, slingshot]
+
+/**
+ * Every Preset, in the one order the app uses: the panel lists them this way and the number keys 1, 2, 3, …
+ * load them this way. Real-data first, then Illustrative.
+ */
+export const PRESETS: readonly Preset[] = [...REAL_DATA_PRESETS, ...ILLUSTRATIVE_PRESETS]
 
 /** Fresh, independent Body states for a Preset's start, placed around `centre`. */
 function startOf(preset: Preset, centre: Vec2): BodyState[] {

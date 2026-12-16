@@ -49,4 +49,21 @@ describe("DebugOverlay", () => {
     overlay.set("velocity", false)
     expect(overlay.legend()).toEqual([])
   })
+
+  it("draws each shown arrow from the matching Body vector, one pull arrow per other Body", () => {
+    const overlay = new DebugOverlay()
+    overlay.toggle("forces")
+    const body = {
+      velocity: { x: 1, y: 0 },
+      acceleration: { x: 0, y: 2 },
+      netForce: { x: 3, y: 3 },
+      forces: [{ x: 1, y: 1 }, { x: 2, y: 2 }],
+    }
+    expect(overlay.drawn().map(arrow => [arrow.label, arrow.vectors(body)])).toEqual([
+      ["Velocity", [{ x: 1, y: 0 }]],
+      ["Acceleration", [{ x: 0, y: 2 }]],
+      ["Net force", [{ x: 3, y: 3 }]],
+      ["Individual pulls", [{ x: 1, y: 1 }, { x: 2, y: 2 }]],
+    ])
+  })
 })

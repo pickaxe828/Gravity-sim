@@ -18,6 +18,10 @@ export interface Quantity {
   enter(shown: number): number
 }
 
+/**
+ * Display units: what the panel labels values with and how it converts them. Chosen from a Preset's Scale by
+ * `unitsFor`, but not the Scale itself: the Scale says how the simulation maps to reality, Units only how to show it.
+ */
 export interface Units {
   /** True when values are real-world ones from a Scale. */
   real: boolean

@@ -1,3 +1,5 @@
+import type { Vec2 } from "../physics/physics"
+
 /** A group of debug arrows that the panel can show or hide as one. */
 export type ArrowGroup = "velocity" | "forces"
 
@@ -11,12 +13,26 @@ export interface LegendEntry {
   color: string
 }
 
-/** Every arrow kind, in legend order, with the group that shows or hides it. */
-const arrows: Array<LegendEntry & { group: ArrowGroup }> = [
-  { kind: "velocity", label: "Velocity", color: "rgb(0, 255, 0)", group: "velocity" },
-  { kind: "acceleration", label: "Acceleration", color: "rgb(255, 0, 0)", group: "forces" },
-  { kind: "netForce", label: "Net force", color: "rgb(0, 0, 255)", group: "forces" },
-  { kind: "pull", label: "Individual pulls", color: "rgb(100, 100, 100)", group: "forces" },
+/** What a Body offers for its debug arrows to be drawn from. */
+export interface ArrowSource {
+  velocity: Vec2
+  acceleration: Vec2
+  netForce: Vec2
+  /** The pull of each other Body. */
+  forces: readonly Vec2[]
+}
+
+/** A shown arrow kind with the vectors it draws from a Body (one arrow per vector). */
+export interface DrawnArrow extends LegendEntry {
+  vectors(body: ArrowSource): readonly Vec2[]
+}
+
+/** Every arrow kind, in legend order, with the group that shows or hides it and what it draws. */
+const arrows: Array<DrawnArrow & { group: ArrowGroup }> = [
+  { kind: "velocity", label: "Velocity", color: "rgb(0, 255, 0)", group: "velocity", vectors: b => [b.velocity] },
+  { kind: "acceleration", label: "Acceleration", color: "rgb(255, 0, 0)", group: "forces", vectors: b => [b.acceleration] },
+  { kind: "netForce", label: "Net force", color: "rgb(0, 0, 255)", group: "forces", vectors: b => [b.netForce] },
+  { kind: "pull", label: "Individual pulls", color: "rgb(100, 100, 100)", group: "forces", vectors: b => b.forces },
 ]
 
 /** Which debug arrow groups are drawn on the Bodies. */
@@ -46,8 +62,11 @@ export class DebugOverlay {
 
   /** The arrows currently drawn, in legend order. */
   public legend(): LegendEntry[] {
-    return arrows
-      .filter(arrow => this.shown[arrow.group])
-      .map(({ kind, label, color }) => ({ kind, label, color }))
+    return this.drawn().map(({ kind, label, color }) => ({ kind, label, color }))
+  }
+
+  /** The arrows currently drawn, in legend order, with what each draws from a Body. */
+  public drawn(): DrawnArrow[] {
+    return arrows.filter(arrow => this.shown[arrow.group])
   }
 }

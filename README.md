@@ -93,7 +93,8 @@ pnpm serve      # preview the production build (Vite prints the URL)
 ```
 
 The source lives in `src/` (Vite's root, including `index.html`). Physics, Presets, Scale and units, interaction and
-shortcuts are plain TypeScript modules with tests beside them (`*.test.ts`); `src/main.ts` wires them to p5 and the page.
+shortcuts are plain TypeScript modules with tests beside them (`*.test.ts`); `src/panel/` wires them to the side panel
+and keyboard, and `src/main.ts` to the p5 sketch.
 
 ## Deployment
 
