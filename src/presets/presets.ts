@@ -5,7 +5,7 @@
 
 import { DEFAULT_G, DEFAULT_SOFTENING, type BodyState, type Vec2 } from "../physics/physics"
 import { STEPS_PER_SECOND } from "../physics/timestep"
-import type { Scale } from "./scale"
+import { DAY, type Scale } from "./scale"
 
 interface PresetBase {
   name: string
@@ -82,9 +82,6 @@ const slingshot: Preset = {
     { mass: 1, position: { x: 350, y: 300 }, velocity: { x: 0, y: -2.6 } },
   ],
 }
-
-/** Seconds in a day. */
-const DAY = 86_400
 
 interface RealPair {
   name: string

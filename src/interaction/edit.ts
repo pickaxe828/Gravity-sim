@@ -2,7 +2,7 @@ import type { Vec2 } from "../physics/physics"
 
 /**
  * Velocity as the panel edits it: a speed, and a direction in degrees anticlockwise from screen-right
- * (0° right, 90° up), in [0, 360). Units are simulation units, the same as the readouts show.
+ * (0° right, 90° up), in [0, 360). Speed is in the Scene's units (px per step); the panel converts it with Units.
  */
 export interface SpeedAndDirection {
   speed: number

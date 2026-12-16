@@ -1,9 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { PresetLoader, REAL_DATA_PRESETS, type Preset } from "./presets"
 import { step, type BodyState } from "../physics/physics"
-import { realSeconds } from "./scale"
-
-const DAY = 86_400
+import { DAY, realSeconds } from "./scale"
 
 function preset(name: string): Preset {
   const found = REAL_DATA_PRESETS.find(p => p.name === name)

@@ -4,9 +4,7 @@
  */
 
 import type { Preset } from "./presets"
-import { realSecondsPerScreenSecond } from "./scale"
-
-const DAY = 86_400
+import { DAY, realSecondsPerScreenSecond } from "./scale"
 
 /** "18 days", "1.4 days": whole days from 10 up, one decimal below. */
 function days(seconds: number): string {

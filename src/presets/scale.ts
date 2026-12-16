@@ -1,12 +1,15 @@
 /**
  * Scale: how simulation quantities correspond to real ones, for a Real-data preset.
- * Plain data, so readouts and edit fields (#12) can convert px, steps and mass units into real units.
+ * Plain data, so readouts and edit fields can convert px, steps and mass units into real units.
  *
  * Simulation units: distance in px, time in physics steps (STEPS_PER_SECOND steps per second on screen),
  * mass in the app's mass units. Velocities are therefore px per step, not px per second.
  */
 
 import { STEPS_PER_SECOND } from "../physics/timestep"
+
+/** Seconds in a day. */
+export const DAY = 86_400
 
 export interface Scale {
   /** Real metres represented by one px. */
