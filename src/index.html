@@ -20,6 +20,17 @@
           <p class="hint text-body-secondary small">
             Pause, then drag a body to move it. Grabbing a body while it runs pauses the simulation.
           </p>
+          <div class="debug-panel">
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" role="switch" id="toggle-velocity-arrows" data-arrow-group="velocity">
+              <label class="form-check-label" for="toggle-velocity-arrows">Velocity arrows</label>
+            </div>
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" role="switch" id="toggle-force-arrows" data-arrow-group="forces">
+              <label class="form-check-label" for="toggle-force-arrows">Force arrows</label>
+            </div>
+            <ul class="arrow-legend list-unstyled small mt-2 mb-0" aria-label="Arrow colours"></ul>
+          </div>
         </div>
         <div class="pause-panel d-inline-flex w-100">
           <button class="pause-button btn btn-secondary w-100">

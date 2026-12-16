@@ -49,3 +49,25 @@ button {
 .hint {
   margin-top: 1rem;
 }
+
+.debug-panel {
+  margin-top: 1rem;
+}
+
+.arrow-legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.arrow-swatch {
+  display: inline-block;
+  width: 1.5rem;
+  height: 0.25rem;
+  border-radius: 1px;
+}
+
+// Keep the canvas at its 75% width; without this, long panel text widens the panel and shrinks the canvas.
+.canva {
+  flex-shrink: 0;
+}

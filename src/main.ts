@@ -6,13 +6,41 @@ import { Body } from "./utils/body"
 import { Scene } from "./utils/scene"
 import { Interaction } from "./interaction/interaction"
 import { bodyReadouts } from "./interaction/readouts"
+import { DebugOverlay, type ArrowGroup } from "./debug/overlay"
 import { BACKGROUND } from "./render/colours"
-
-let debug = true
-let debugText = false
 
 /** Selection, pause and drag state. Later tickets (editing, keyboard shortcuts) act on this too. */
 export const interaction = new Interaction()
+
+/** Which debug arrows are drawn. Flip it with `debugOverlay.toggle(...)`; the panel follows. */
+export const debugOverlay = new DebugOverlay()
+
+const arrowToggles = document.querySelectorAll<HTMLInputElement>("input[data-arrow-group]")
+const legendList = document.getElementsByClassName("arrow-legend")[0] as HTMLUListElement
+
+function renderLegend() {
+  legendList.replaceChildren(...debugOverlay.legend().map(({ label, color }) => {
+    const item = document.createElement("li")
+    const swatch = document.createElement("span")
+    swatch.className = "arrow-swatch"
+    swatch.style.backgroundColor = color
+    item.append(swatch, label)
+    return item
+  }))
+}
+
+arrowToggles.forEach(input => {
+  const group = input.dataset.arrowGroup as ArrowGroup
+  input.checked = debugOverlay.isShown(group)
+  input.addEventListener("change", () => debugOverlay.set(group, input.checked))
+})
+debugOverlay.onChange((group, shown) => {
+  arrowToggles.forEach(input => {
+    if (input.dataset.arrowGroup === group) input.checked = shown
+  })
+  renderLegend()
+})
+renderLegend()
 
 const pauseBtn = document.getElementsByClassName("pause-button")[0] as HTMLButtonElement
 const readoutsEl = document.getElementsByClassName("readouts")[0] as HTMLElement
@@ -86,11 +114,8 @@ new p5(p5Instance => {
       scene.update()
     }
     scene.draw(interaction.selected as Body | null)
-    if (debug && !interaction.paused) {
-      scene.bodies.forEach(body => {
-        body.drawDebug(p, debug, debugText)
-      })
-    }
+    const arrows = debugOverlay.legend()
+    scene.bodies.forEach(body => body.drawDebug(arrows))
     p.cursor(interaction.cursorAt(pointer(), scene.bodies))
     renderPauseButton()
     renderReadouts(scene)
