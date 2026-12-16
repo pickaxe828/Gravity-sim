@@ -12,6 +12,8 @@ import { BACKGROUND } from "./render/colours"
 /** Selection, pause and drag state. Later tickets (editing, keyboard shortcuts) act on this too. */
 export const interaction = new Interaction()
 
+const scene = new Scene()
+
 /** Which debug arrows are drawn. Flip it with `debugOverlay.toggle(...)`; the panel follows. */
 export const debugOverlay = new DebugOverlay()
 
@@ -64,7 +66,7 @@ function renderReadouts(scene: Scene) {
   noSelectionEl.hidden = selected !== null
   readoutsEl.hidden = selected === null
   if (!selected) return
-  const rows = bodyReadouts(scene.bodies, selected, scene.G)
+  const rows = bodyReadouts(scene.bodies, selected, scene.G, scene.softening)
   if (readoutsEl.childElementCount !== rows.length * 2) {
     readoutsEl.replaceChildren(...rows.flatMap(() => [document.createElement("dt"), document.createElement("dd")]))
   }
@@ -80,8 +82,6 @@ new p5(p5Instance => {
   // Sizes are read in setup(): from p5 1.11 windowWidth/windowHeight are still 0 in the sketch body.
   let width = 0
   let height = 0
-  
-  let scene = new Scene()
   const pointer = () => ({ x: p.mouseX, y: p.mouseY })
 
   // Setup
@@ -110,9 +110,13 @@ new p5(p5Instance => {
   // Main loop
   p.draw = function draw() {
     p.background(BACKGROUND)
-    if (!interaction.paused) {
-      scene.update()
+    // The clock follows the pause state, whatever changed it (button, grabbing a Body, shortcuts).
+    if (interaction.paused !== scene.clock.paused) {
+      if (interaction.paused) scene.clock.pause()
+      else scene.clock.resume()
     }
+    // While paused no steps run, but forces are still recomputed so arrows follow dragged Bodies.
+    scene.update(p.deltaTime / 1000)
     scene.draw(interaction.selected as Body | null)
     const arrows = debugOverlay.legend()
     scene.bodies.forEach(body => body.drawDebug(arrows))
