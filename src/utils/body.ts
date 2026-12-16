@@ -1,7 +1,7 @@
 import p5 from "p5"
 
 import { drawArrow } from "./arrow"
-import { integrate, sumForces, type BodyState, type Vec2 } from "../physics/physics"
+import { sumForces, type BodyState, type Vec2 } from "../physics/physics"
 
 const debugArrowScale = 20
 const trailSize = 5
@@ -24,17 +24,19 @@ export class Body implements BodyState {
     public velocity: p5.Vector = new p5.Vector(),
   ) {}
 
-  /** Apply the forces from the other Bodies, then advance one step. */
-  public update(forces: Vec2[]) {
-    this.dragUpdate()
+  /** Take on the state reached by one physics step, and remember the position for the trail. */
+  public moveTo(next: BodyState) {
+    this.velocity.set(next.velocity.x, next.velocity.y)
+    this.position.set(next.position.x, next.position.y)
+    this.positionHistory.push(this.position.copy())
+  }
+
+  /** Record the pull of each other Body at the current positions (drawn as debug arrows). */
+  public setForces(forces: Vec2[]) {
     this.forces = forces.map(f => this.p.createVector(f.x, f.y))
     const netForce = sumForces(forces)
     this.netForce = this.p.createVector(netForce.x, netForce.y)
     this.acceleration = this.netForce.copy().div(this.mass)
-    const next = integrate(this, netForce)
-    this.velocity.set(next.velocity.x, next.velocity.y)
-    this.position.set(next.position.x, next.position.y)
-    this.positionHistory.push(this.position.copy())
   }
 
   public updateEditing() {

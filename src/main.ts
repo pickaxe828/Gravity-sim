@@ -9,9 +9,13 @@ let debug = true
 let debugText = false
 let paused = false
 
+const scene = new Scene()
+
 let pauseBtn = document.getElementsByClassName("pause-button")[0] as HTMLButtonElement
 pauseBtn.addEventListener("click", () => {
   paused = !paused
+  if (paused) scene.clock.pause()
+  else scene.clock.resume()
   if (paused) {
     pauseBtn.innerHTML = "Resume"
     pauseBtn.classList.replace("btn-secondary", "btn-primary")
@@ -27,8 +31,6 @@ new p5(p5Instance => {
   // Sizes are read in setup(): from p5 1.11 windowWidth/windowHeight are still 0 in the sketch body.
   let width = 0
   let height = 0
-  
-  let scene = new Scene()
 
   // Setup
   p.setup = function setup() {
@@ -51,7 +53,7 @@ new p5(p5Instance => {
       scene.draw()
     } else {
       // Update
-      scene.update()
+      scene.update(p.deltaTime / 1000)
       // Draw
       scene.draw()
       // Debug
