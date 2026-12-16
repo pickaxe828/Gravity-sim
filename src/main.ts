@@ -5,6 +5,7 @@ import p5 from "p5"
 import { Body } from "./utils/body"
 import { Scene } from "./utils/scene"
 import { DebugOverlay, type ArrowGroup } from "./debug/overlay"
+import { BACKGROUND } from "./render/colours"
 
 let paused = false
 
@@ -74,7 +75,7 @@ new p5(p5Instance => {
   
   // Main loop
   p.draw = function draw() {
-    p.background("#212529")
+    p.background(BACKGROUND)
     if (paused) {
       scene.updateEditing()
     } else {
