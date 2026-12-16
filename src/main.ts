@@ -4,6 +4,7 @@ import 'bootstrap'
 import p5 from "p5"
 import { Body } from "./utils/body"
 import { Scene } from "./utils/scene"
+import { BACKGROUND } from "./render/colours"
 
 let debug = true
 let debugText = false
@@ -45,7 +46,7 @@ new p5(p5Instance => {
   
   // Main loop
   p.draw = function draw() {
-    p.background("#212529")
+    p.background(BACKGROUND)
     if (paused) {
       scene.updateEditing()
       scene.draw()

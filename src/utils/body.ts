@@ -1,6 +1,7 @@
 import p5 from "p5"
 
 import { drawArrow } from "./arrow"
+import { bodyColour, trailAlpha } from "../render/colours"
 import { integrate, sumForces, type BodyState, type Vec2 } from "../physics/physics"
 
 const debugArrowScale = 20
@@ -16,6 +17,8 @@ export class Body implements BodyState {
   public netForce = new p5.Vector()
   public acceleration = new p5.Vector()
   public positionHistory: p5.Vector[] = []
+  /** Fill colour for the Body and its trail; the Scene sets it from the palette. */
+  public colour: string = bodyColour(0)
 
   constructor(
     public p: p5,
@@ -45,9 +48,11 @@ export class Body implements BodyState {
     if (this.positionHistory.length > trailLength) {
       this.positionHistory.shift();
     }
+    const colour = this.p.color(this.colour)
     this.positionHistory.forEach((position: p5.Vector, index: number) => {
       this.p.push()
-      this.p.fill(0, 0, 0, index / trailLength * 255)
+      colour.setAlpha(trailAlpha(index, this.positionHistory.length))
+      this.p.fill(colour)
       this.p.noStroke()
       this.p.ellipse(position.x, position.y, trailSize, trailSize);
       this.p.pop()
@@ -56,7 +61,11 @@ export class Body implements BodyState {
 
   public draw() {
     this.drawTrail()
+    this.p.push()
+    this.p.fill(this.colour)
+    this.p.noStroke()
     this.p.ellipse(this.position.x, this.position.y, this.mass, this.mass)
+    this.p.pop()
   }
 
   public dragUpdate() {
