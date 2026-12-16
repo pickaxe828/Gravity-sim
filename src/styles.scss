@@ -73,13 +73,6 @@ button {
   position: relative;
 }
 
-.scene-status {
-  position: absolute;
-  top: 0.75rem;
-  left: 0.75rem;
-  pointer-events: none;
-}
-
 .edit-body {
   display: grid;
   grid-template-columns: auto 1fr auto;
@@ -104,4 +97,14 @@ button {
 // Preset buttons fill the panel width; the global button margin would push them past its edge.
 .preset-panel button {
   margin: 0;
+}
+
+// The canvas caption sits over the canvas's bottom-left corner (.canva is position: relative).
+.scene-caption {
+  position: absolute;
+  left: 0.8rem;
+  bottom: 0.8rem;
+  margin: 0;
+  color: var(--bs-secondary-color);
+  pointer-events: none;
 }
