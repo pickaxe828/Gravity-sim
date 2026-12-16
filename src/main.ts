@@ -6,7 +6,7 @@ import "./style.css"
 
 let debug = true
 
-const _app = new p5(p5Instance => {
+new p5(p5Instance => {
   const p = p5Instance as unknown as p5
   
   const width = p.windowWidth

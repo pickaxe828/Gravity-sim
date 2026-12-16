@@ -1,6 +1,5 @@
 import p5 from "p5"
 import { Entity } from './entity'
-import { drawArrow } from "./arrow"
 
 export class EntityManager {
     constructor(
