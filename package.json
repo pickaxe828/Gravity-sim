@@ -15,5 +15,6 @@
   "dependencies": {
     "p5": "^1.6.0",
     "random": "^4.1.0"
-  }
+  },
+  "packageManager": "pnpm@9.15.9"
 }
