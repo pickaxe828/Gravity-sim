@@ -1,6 +1,5 @@
 // Import all of Bootstrap's CSS
-@import "~bootstrap/scss/bootstrap";
-@import "~bootstrap/scss/_utilities.scss";
+@use "bootstrap/scss/bootstrap";
 
 html,
 body,
@@ -15,10 +14,144 @@ body,
   background: var(--bs-secondary-bg);
 }
 
-button, .input-group {
+button {
   margin: 0.5rem 0.8rem;
 }
 
 .pause-panel {
+  position: relative;
   border-top: 2px solid var(--bs-border-color);
+}
+
+.control-panel {
+  padding: 0.8rem;
+  min-width: 0;
+}
+
+.readouts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.25rem 0.75rem;
+  margin: 0;
+
+  dt {
+    font-weight: normal;
+    color: var(--bs-secondary-color);
+  }
+
+  dd {
+    margin: 0;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+}
+
+.hint {
+  margin-top: 1rem;
+}
+
+.debug-panel {
+  margin-top: 1rem;
+}
+
+.arrow-legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.arrow-swatch {
+  display: inline-block;
+  width: 1.5rem;
+  height: 0.25rem;
+  border-radius: 1px;
+}
+
+// Keep the canvas at its 75% width; without this, long panel text widens the panel and shrinks the canvas.
+.canva {
+  flex-shrink: 0;
+  position: relative;
+}
+
+.edit-body {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 0.25rem 0.5rem;
+  align-items: center;
+
+  .edit-row {
+    display: contents;
+  }
+
+  .form-label {
+    margin: 0;
+    color: var(--bs-secondary-color);
+  }
+
+  // Mass is one field in simulation units, or mantissa × 10^exponent in kg for a Real-data preset.
+  .mass-entry {
+    display: flex;
+    gap: 0.25rem;
+    align-items: center;
+    min-width: 0;
+  }
+
+  .mass-power {
+    display: flex;
+    gap: 0.25rem;
+    align-items: center;
+    white-space: nowrap;
+    color: var(--bs-secondary-color);
+
+    &[hidden] {
+      display: none;
+    }
+
+    input {
+      width: 4rem;
+    }
+  }
+
+  .unit {
+    min-width: 2.5rem;
+    color: var(--bs-secondary-color);
+  }
+}
+
+// Preset buttons fill the panel width; the global button margin would push them past its edge.
+.preset-panel button {
+  margin: 0;
+}
+
+// The canvas caption sits over the canvas's bottom-left corner (.canva is position: relative).
+.scene-caption {
+  position: absolute;
+  left: 0.8rem;
+  bottom: 0.8rem;
+  margin: 0;
+  color: var(--bs-secondary-color);
+  pointer-events: none;
+}
+
+// The "?" popover's shortcut list: key on the left, what it does on the right.
+.shortcut-list {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.3rem 0.75rem;
+  align-items: baseline;
+
+  dt, dd {
+    margin: 0;
+    font-weight: normal;
+  }
+}
+
+// The "?" popover opens above the pause bar, against the panel's right edge.
+.shortcuts-popover {
+  position: absolute;
+  right: 0.8rem;
+  bottom: 100%;
+  width: 17rem;
+  z-index: 10;
 }
