@@ -15,13 +15,14 @@ function days(seconds: number): string {
 }
 
 /**
- * Caption for the Scene loaded from `preset`: the time scale and disclaimer for a Real-data preset,
- * prefixed with "Modified" once the Scene differs from the Preset's start. Null when there is nothing to say.
+ * Caption for the Scene loaded from `preset`: the time scale and disclaimer for a Real-data preset. Once the Scene
+ * differs from the Preset's start it says Modified, and for a Real-data preset that the Scale still converts units
+ * but the values are no longer real ones. Null when there is nothing to say.
  */
 export function sceneCaption(preset: Preset | null, modified: boolean = false): string | null {
   const scaleText = preset?.scale
     ? `1 s ≈ ${days(realSecondsPerScreenSecond(preset.scale))} · distances and periods to scale; bodies enlarged`
     : null
   if (!(preset && modified)) return scaleText
-  return scaleText ? `Modified · ${scaleText}` : "Modified"
+  return scaleText ? "Modified · Scale still applies, values no longer match reality" : "Modified"
 }

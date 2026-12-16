@@ -12,6 +12,7 @@ import { ILLUSTRATIVE_PRESETS, PresetLoader, REAL_DATA_PRESETS, type Preset } fr
 import { sceneCaption } from "./presets/caption"
 import type { BodyState } from "./physics/physics"
 import { speedAndDirection } from "./interaction/edit"
+import { fromScientific, scientific, unitsFor, type Units } from "./presets/units"
 import { isTypingTarget, SHORTCUTS, shortcutFor, type ShortcutAction } from "./interaction/shortcuts"
 
 /** Selection, pause and drag state. Later tickets (editing, keyboard shortcuts) act on this too. */
@@ -68,19 +69,30 @@ function renderPauseButton() {
   pauseBtn.classList.toggle("btn-secondary", !interaction.paused)
 }
 
+/** Units the panel shows and takes: real ones via the loaded Real-data preset's Scale, else simulation units. */
+let units: Units = unitsFor()
+
+/** Four significant figures; very large or small values as mantissa × 10^exponent, like the mass field. */
+function formatValue(value: number): string {
+  const size = Math.abs(value)
+  if (size === 0 || (size >= 1e-3 && size < 1e6)) return value.toPrecision(4)
+  const { mantissa, exponent } = scientific(value)
+  return `${mantissa.toPrecision(4)} × 10^${exponent}`
+}
+
 /** Show the selected Body's live values in the panel. */
 function renderReadouts(scene: Scene) {
   const selected = interaction.selected
   noSelectionEl.hidden = selected !== null
   readoutsEl.hidden = selected === null
   if (!selected) return
-  const rows = bodyReadouts(scene.bodies, selected, scene.G, scene.softening)
+  const rows = bodyReadouts(scene.bodies, selected, scene.G, scene.softening, units)
   if (readoutsEl.childElementCount !== rows.length * 2) {
     readoutsEl.replaceChildren(...rows.flatMap(() => [document.createElement("dt"), document.createElement("dd")]))
   }
   rows.forEach((row, i) => {
     readoutsEl.children[i * 2].textContent = row.label
-    readoutsEl.children[i * 2 + 1].textContent = `${row.value.toPrecision(4)} ${row.unit}`
+    readoutsEl.children[i * 2 + 1].textContent = `${formatValue(row.value)} ${row.unit}`
   })
 }
 
@@ -118,6 +130,8 @@ function renderPresets() {
 /** Load a Preset, replacing the Scene. Keyboard shortcuts (#13) call this too. */
 export function loadPreset(preset: Preset) {
   scene.G = preset.G
+  units = unitsFor(preset.scale)
+  renderUnits()
   replaceScene(presets.load(preset, sceneCentre()))
   renderPresets()
 }
@@ -145,28 +159,53 @@ interaction.onEdit(() => presets.markModified())
 const editForm = document.getElementsByClassName("edit-body")[0] as HTMLFormElement
 const editInputs = {
   mass: editForm.querySelector<HTMLInputElement>("[data-edit=mass]")!,
+  exponent: editForm.querySelector<HTMLInputElement>("[data-edit=exponent]")!,
   speed: editForm.querySelector<HTMLInputElement>("[data-edit=speed]")!,
   direction: editForm.querySelector<HTMLInputElement>("[data-edit=direction]")!,
 }
+const massPowerEl = editForm.getElementsByClassName("mass-power")[0] as HTMLElement
+const massUnitEl = editForm.querySelector<HTMLElement>("[data-unit=mass]")!
+const speedUnitEl = editForm.querySelector<HTMLElement>("[data-unit=speed]")!
+
+/** Label the edit fields with the current units; a Real-data preset takes mass as mantissa × 10^exponent kg. */
+function renderUnits() {
+  massPowerEl.hidden = !units.real
+  editInputs.mass.setAttribute("aria-label", units.real ? "Mass mantissa" : "Mass")
+  massUnitEl.textContent = units.mass.unit
+  speedUnitEl.textContent = units.speed.unit
+}
+
 editForm.addEventListener("submit", event => event.preventDefault())
-editInputs.mass.addEventListener("input", () => interaction.editMass(editInputs.mass.valueAsNumber))
+const editMass = () => {
+  const shown = units.real
+    ? fromScientific(editInputs.mass.valueAsNumber, editInputs.exponent.valueAsNumber)
+    : editInputs.mass.valueAsNumber
+  interaction.editMass(units.mass.enter(shown))
+}
+editInputs.mass.addEventListener("input", editMass)
+editInputs.exponent.addEventListener("input", editMass)
 const editVelocity = () => interaction.editVelocity({
-  speed: editInputs.speed.valueAsNumber,
+  speed: units.speed.enter(editInputs.speed.valueAsNumber),
   direction: editInputs.direction.valueAsNumber,
 })
 editInputs.speed.addEventListener("input", editVelocity)
 editInputs.direction.addEventListener("input", editVelocity)
 
-/** Show the selected Body's mass, speed and direction in the edit fields, except the one being typed in. */
+/** Show the selected Body's mass, speed and direction in the edit fields, except while the mass or one field is typed in. */
 function renderEditFields() {
   const selected = interaction.selected
   editForm.hidden = selected === null
   if (!selected) return
   const { speed, direction } = speedAndDirection(selected.velocity)
-  const shown = { mass: selected.mass, speed, direction }
-  for (const key of ["mass", "speed", "direction"] as const) {
+  const mass = units.mass.show(selected.mass)
+  const { mantissa, exponent } = units.real ? scientific(mass) : { mantissa: mass, exponent: 0 }
+  const shown = { mass: mantissa, exponent, speed: units.speed.show(speed), direction }
+  // Mantissa and exponent are one value: while either is being typed in, leave both alone.
+  const typingMass = document.activeElement === editInputs.mass || document.activeElement === editInputs.exponent
+  for (const key of ["mass", "exponent", "speed", "direction"] as const) {
     const input = editInputs[key]
-    if (document.activeElement !== input) input.value = String(Number(shown[key].toPrecision(4)))
+    const busy = key === "mass" || key === "exponent" ? typingMass : document.activeElement === input
+    if (!busy) input.value = String(Number(shown[key].toPrecision(4)))
   }
 }
 

@@ -89,6 +89,30 @@ button {
     color: var(--bs-secondary-color);
   }
 
+  // Mass is one field in simulation units, or mantissa × 10^exponent in kg for a Real-data preset.
+  .mass-entry {
+    display: flex;
+    gap: 0.25rem;
+    align-items: center;
+    min-width: 0;
+  }
+
+  .mass-power {
+    display: flex;
+    gap: 0.25rem;
+    align-items: center;
+    white-space: nowrap;
+    color: var(--bs-secondary-color);
+
+    &[hidden] {
+      display: none;
+    }
+
+    input {
+      width: 4rem;
+    }
+  }
+
   .unit {
     min-width: 2.5rem;
     color: var(--bs-secondary-color);
