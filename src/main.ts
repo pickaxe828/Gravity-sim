@@ -6,6 +6,7 @@ import { Body } from "./utils/body"
 import { Scene } from "./utils/scene"
 import { Interaction } from "./interaction/interaction"
 import { bodyReadouts } from "./interaction/readouts"
+import { BACKGROUND } from "./render/colours"
 
 let debug = true
 let debugText = false
@@ -80,7 +81,7 @@ new p5(p5Instance => {
   
   // Main loop
   p.draw = function draw() {
-    p.background("#212529")
+    p.background(BACKGROUND)
     if (!interaction.paused) {
       scene.update()
     }

@@ -1,14 +1,10 @@
 import type { BodyState, Vec2 } from "../physics/physics"
+import { isPointOnBody } from "../physics/size"
 
-/** Smallest on-screen radius that can still be grabbed, so tiny Bodies stay clickable. */
-const minHitRadius = 8
-
-/** The Body drawn on top at `point`, or null. Bodies are drawn with diameter = mass. */
+/** The Body drawn on top at `point` (the last one drawn), or null. */
 export function bodyAt<B extends BodyState>(point: Vec2, bodies: readonly B[]): B | null {
   for (let i = bodies.length - 1; i >= 0; i--) {
-    const body = bodies[i]
-    const radius = Math.max(body.mass / 2, minHitRadius)
-    if (Math.hypot(point.x - body.position.x, point.y - body.position.y) <= radius) return body
+    if (isPointOnBody(bodies[i], point)) return bodies[i]
   }
   return null
 }

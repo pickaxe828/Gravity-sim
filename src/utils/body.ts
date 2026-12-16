@@ -1,12 +1,15 @@
 import p5 from "p5"
 
 import { drawArrow } from "./arrow"
+import { bodyColour, trailAlpha } from "../render/colours"
 import { integrate, sumForces, type BodyState, type Vec2 } from "../physics/physics"
+import { bodyRadius } from "../physics/size"
 
 const debugArrowScale = 20
 const trailSize = 5
 const trailLength = 200
-const selectionMinDiameter = 10
+/** Space in px between a selected Body and its outline. */
+const selectionGap = 6
 
 /** A Body on screen: its physical state plus what is needed to draw it. */
 export class Body implements BodyState {
@@ -15,6 +18,8 @@ export class Body implements BodyState {
   public netForce = new p5.Vector()
   public acceleration = new p5.Vector()
   public positionHistory: p5.Vector[] = []
+  /** Fill colour for the Body and its trail; the Scene sets it from the palette. */
+  public colour: string = bodyColour(0)
 
   constructor(
     public p: p5,
@@ -39,9 +44,11 @@ export class Body implements BodyState {
     if (this.positionHistory.length > trailLength) {
       this.positionHistory.shift();
     }
+    const colour = this.p.color(this.colour)
     this.positionHistory.forEach((position: p5.Vector, index: number) => {
       this.p.push()
-      this.p.fill(0, 0, 0, index / trailLength * 255)
+      colour.setAlpha(trailAlpha(index, this.positionHistory.length))
+      this.p.fill(colour)
       this.p.noStroke()
       this.p.ellipse(position.x, position.y, trailSize, trailSize);
       this.p.pop()
@@ -50,17 +57,20 @@ export class Body implements BodyState {
 
   public draw(selected = false) {
     this.drawTrail()
-    this.p.ellipse(this.position.x, this.position.y, this.mass, this.mass)
-    if (selected) this.drawSelectionOutline()
+    const diameter = bodyRadius(this.mass) * 2
+    this.p.push()
+    this.p.fill(this.colour)
+    this.p.noStroke()
+    this.p.ellipse(this.position.x, this.position.y, diameter, diameter)
+    this.p.pop()
+    if (selected) this.drawSelectionOutline(diameter)
   }
 
-  private drawSelectionOutline() {
-    const gap = 6
-    // Keep the outline visible around Bodies too small to see.
-    const diameter = Math.max(this.mass, selectionMinDiameter) + gap * 2
+  private drawSelectionOutline(bodyDiameter: number) {
+    const diameter = bodyDiameter + selectionGap * 2
     this.p.push()
     this.p.noFill()
-    this.p.stroke(255, 193, 7)
+    this.p.stroke(255)
     this.p.strokeWeight(2)
     this.p.ellipse(this.position.x, this.position.y, diameter, diameter)
     this.p.pop()
