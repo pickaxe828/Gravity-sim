@@ -1,46 +1,44 @@
 import p5 from "p5"
 
 import { drawArrow } from "./arrow"
+import { integrate, sumForces, type BodyState, type Vec2 } from "../physics/physics"
 
 const debugArrowScale = 20
 const trailSize = 5
 const trailLength = 200
 
-let idIncrement = 0
+/** A Body on screen: its physical state plus what is needed to draw and drag it. */
+export class Body implements BodyState {
+  public dragging = false
+  public dragOffset = { x: 0, y: 0 }
+  /** The pull of each other Body, from the latest step (drawn as debug arrows). */
+  public forces: p5.Vector[] = []
+  public netForce = new p5.Vector()
+  public acceleration = new p5.Vector()
+  public positionHistory: p5.Vector[] = []
 
-export class Entity {
   constructor(
     public p: p5,
-    public id: number,
-    public dragging: boolean = false,
-    public dragOffset: {x: number, y: number} = {x: 0, y: 0},
     public mass: number,
     public position: p5.Vector,
-    public velocity: p5.Vector,
-    public forces: p5.Vector[] = [],
-    public netForce: p5.Vector = new p5.Vector(),
-    public acceleration: p5.Vector = new p5.Vector(),
-    public positionHistory: p5.Vector[] = [],
+    public velocity: p5.Vector = new p5.Vector(),
   ) {}
 
-  public static createEntity(p: p5, position: p5.Vector, mass: number, initialVelocity: p5.Vector = new p5.Vector()) {
-    return new Entity(p, idIncrement++, false, { x: 0, y: 0 }, mass, position, initialVelocity)
-  }
-  
-  public updateNetForce() {
-    this.netForce = this.forces.reduce((a: p5.Vector, b: p5.Vector) => a.copy().add(b))
-    // Dont know if this is the right way to implement
-  }
-
-  public updateCascadeF2S() {
-    // F -> A -> ΔV -> V -> ΔS -> S
+  /** Apply the forces from the other Bodies, then advance one step. */
+  public update(forces: Vec2[]) {
+    this.dragUpdate()
+    this.forces = forces.map(f => this.p.createVector(f.x, f.y))
+    const netForce = sumForces(forces)
+    this.netForce = this.p.createVector(netForce.x, netForce.y)
     this.acceleration = this.netForce.copy().div(this.mass)
-    this.velocity.add(this.acceleration)
-    this.position.add(this.velocity)
+    const next = integrate(this, netForce)
+    this.velocity.set(next.velocity.x, next.velocity.y)
+    this.position.set(next.position.x, next.position.y)
+    this.positionHistory.push(this.position.copy())
   }
 
-  public updatePositionHistory() {
-    this.positionHistory.push(this.position.copy())
+  public updateEditing() {
+    this.dragUpdate()
   }
 
   public drawTrail() {
@@ -56,22 +54,11 @@ export class Entity {
     })
   }
 
-  public update() {
-    this.dragUpdate()
-    this.updateNetForce()
-    this.updateCascadeF2S()
-    this.updatePositionHistory()
-  }
-
-  public updateEditing() {
-    this.dragUpdate()
-  }
-
   public draw() {
     this.drawTrail()
     this.p.ellipse(this.position.x, this.position.y, this.mass, this.mass)
   }
-  
+
   public dragUpdate() {
     //check if mouse is over the ellipse
     if (this.p.mouseIsPressed && !this.dragging && this.p.dist(this.position.x, this.position.y, this.p.mouseX, this.p.mouseY) < this.mass) {
@@ -80,7 +67,7 @@ export class Entity {
         x: this.position.x - this.p.mouseX,
         y: this.position.y - this.p.mouseY
       }
-    } 
+    }
     if (!this.p.mouseIsPressed) {
       this.dragging = false
     }
@@ -90,7 +77,7 @@ export class Entity {
     }
   }
 
-  public drawDebug(p: p5, debug: boolean = false, debugText: boolean = false) { 
+  public drawDebug(p: p5, debug: boolean = false, debugText: boolean = false) {
     if (debug) {
       this.forces.forEach((force: p5.Vector) => {
         drawArrow(p, this.position, force, p.color(100, 100, 100), debugArrowScale)
