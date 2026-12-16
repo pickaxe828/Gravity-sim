@@ -12,9 +12,13 @@ export default defineConfig({
     outDir: fromRoot('./dist'),
     emptyOutDir: true,
   },
-  resolve: {
-    alias: {
-      '~bootstrap': fromRoot('./node_modules/bootstrap'),
+  css: {
+    preprocessorOptions: {
+      scss: {
+        // Bootstrap 5.3's own Sass still uses @import and global colour functions;
+        // hide deprecation warnings from dependencies so only our own stylesheet's show.
+        quietDeps: true,
+      },
     },
   },
   server: {

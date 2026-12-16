@@ -1,12 +1,16 @@
 # Gravity Simulator 🕳️
-Gravity Simulator, writtern with p5.js, TypeScript and Vite.
+Gravity Simulator, written with p5.js, TypeScript and Vite.
+
+Live site: https://pickaxe828.github.io/Gravity-sim/
 
 ## Running it locally
 ### Prerequisites
-- [Node.js](https://nodejs.org/en)
-- pnpm ([Install](https://pnpm.io/installation))
+- [Node.js](https://nodejs.org/en) 20.19+ or 22.12+ (24 LTS recommended)
+- [pnpm](https://pnpm.io/installation) 9 (the exact version is pinned in `package.json`; `corepack enable` picks it up)
 
 ### Steps
-0. `pnpm i`
-1. `pnpm run dev`
-2. Open the url given by vite, usually http://localhost:8080/
+1. `pnpm i`
+2. `pnpm dev`
+3. Open the URL Vite prints, usually http://localhost:8080/
+
+To make a production build in `dist/`, run `pnpm build`.
