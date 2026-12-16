@@ -8,7 +8,7 @@ import { Interaction } from "./interaction/interaction"
 import { bodyReadouts } from "./interaction/readouts"
 import { DebugOverlay, type ArrowGroup } from "./debug/overlay"
 import { BACKGROUND } from "./render/colours"
-import { ILLUSTRATIVE_PRESETS, PresetLoader, REAL_DATA_PRESETS, type Preset } from "./presets/presets"
+import { PRESETS, PresetLoader, REAL_DATA_PRESETS, type Preset } from "./presets/presets"
 import { sceneCaption } from "./presets/caption"
 import type { BodyState } from "./physics/physics"
 import { speedAndDirection } from "./interaction/edit"
@@ -104,9 +104,6 @@ let replaceScene: (states: BodyState[]) => void = () => {}
 /** Centre of the canvas, where Presets are placed. */
 let sceneCentre = () => ({ x: 0, y: 0 })
 
-/** Every Preset offered in the panel, in display order: Real-data first, then Illustrative. */
-const ALL_PRESETS: readonly Preset[] = [...REAL_DATA_PRESETS, ...ILLUSTRATIVE_PRESETS]
-
 const captionEl = document.getElementsByClassName("scene-caption")[0] as HTMLElement
 
 /** The caption on the canvas, including the Modified state. The only place caption text reaches the page. */
@@ -119,7 +116,7 @@ function renderCaption() {
 /** Show which Preset is loaded, and allow Reset once one is. */
 function renderPresets() {
   presetList.querySelectorAll<HTMLButtonElement>("button").forEach((button, i) => {
-    const active = ALL_PRESETS[i] === presets.current
+    const active = PRESETS[i] === presets.current
     button.classList.toggle("active", active)
     button.setAttribute("aria-pressed", String(active))
   })
@@ -142,7 +139,7 @@ export function resetScene() {
   if (start) replaceScene(start)
 }
 
-presetList.replaceChildren(...ALL_PRESETS.map(preset => {
+presetList.replaceChildren(...PRESETS.map(preset => {
   const button = document.createElement("button")
   button.type = "button"
   button.className = "btn btn-outline-primary btn-sm"
@@ -219,11 +216,7 @@ function runShortcut(action: ShortcutAction) {
       interaction.selected = null
       showShortcuts(false)
       break
-    case "loadPreset": {
-      const preset = ALL_PRESETS.find(p => p.name === action.preset)
-      if (preset) loadPreset(preset)
-      break
-    }
+    case "loadPreset": loadPreset(action.preset); break
   }
 }
 

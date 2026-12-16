@@ -173,6 +173,12 @@ export const REAL_DATA_PRESETS: readonly RealDataPreset[] = [sunAndEarth, earthA
 /** The Illustrative presets offered in the panel, in display order. */
 export const ILLUSTRATIVE_PRESETS: readonly IllustrativePreset[] = [binaryStars, figure8, slingshot]
 
+/**
+ * Every Preset, in the one order the app uses: the panel lists them this way and the number keys 1, 2, 3, …
+ * load them this way. Real-data first, then Illustrative.
+ */
+export const PRESETS: readonly Preset[] = [...REAL_DATA_PRESETS, ...ILLUSTRATIVE_PRESETS]
+
 /** Fresh, independent Body states for a Preset's start, placed around `centre`. */
 function startOf(preset: Preset, centre: Vec2): BodyState[] {
   return preset.bodies.map(b => ({

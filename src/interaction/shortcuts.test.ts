@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { isTypingTarget, SHORTCUTS, shortcutFor } from "./shortcuts"
+import { PRESETS } from "../presets/presets"
 
 const press = (key: string, extra: Partial<Parameters<typeof shortcutFor>[0]> = {}) =>
   shortcutFor({ key, typing: false, ...extra })
@@ -18,14 +19,16 @@ describe("keyboard shortcuts", () => {
   })
 
   it("1–5 load Sun & Earth, Earth & Moon, Binary stars, Figure-8 and Slingshot", () => {
-    expect(["1", "2", "3", "4", "5"].map(key => press(key))).toEqual([
-      { type: "loadPreset", preset: "Sun & Earth" },
-      { type: "loadPreset", preset: "Earth & Moon" },
-      { type: "loadPreset", preset: "Binary stars" },
-      { type: "loadPreset", preset: "Figure-8" },
-      { type: "loadPreset", preset: "Slingshot" },
-    ])
+    const loaded = ["1", "2", "3", "4", "5"].map(key => {
+      const action = press(key)
+      return action?.type === "loadPreset" ? action.preset.name : action
+    })
+    expect(loaded).toEqual(["Sun & Earth", "Earth & Moon", "Binary stars", "Figure-8", "Slingshot"])
     expect(press("6")).toBeNull()
+  })
+
+  it("number keys load the Presets in the panel's order", () => {
+    PRESETS.forEach((preset, i) => expect(press(String(i + 1))).toEqual({ type: "loadPreset", preset }))
   })
 
   it("is ignored while typing in a field", () => {

@@ -1,13 +1,13 @@
 import type { ArrowGroup } from "../debug/overlay"
+import { PRESETS, type Preset } from "../presets/presets"
 
-/** What a key press asks for. main.ts carries the action out. */
+/** What a key press asks for. The shortcuts wiring carries the action out. */
 export type ShortcutAction =
   | { type: "togglePause" }
   | { type: "reset" }
   | { type: "toggleArrows"; group: ArrowGroup }
   | { type: "deselect" }
-  /** Load the Preset with this name. */
-  | { type: "loadPreset"; preset: string }
+  | { type: "loadPreset"; preset: Preset }
 
 /** A key press, reduced to what decides the shortcut. */
 export interface KeyPress {
@@ -21,8 +21,8 @@ export interface KeyPress {
   altKey?: boolean
 }
 
-/** Presets loaded by the number keys 1, 2, 3, … in this order. */
-const PRESET_KEYS = ["Sun & Earth", "Earth & Moon", "Binary stars", "Figure-8", "Slingshot"] as const
+/** The number keys 1–9 load the Presets in PRESETS order; any past the ninth have no key. */
+const PRESET_KEYS = PRESETS.slice(0, 9)
 
 /** One row of the shortcut help: the key to press (as KeyboardEvent.key), how it is shown, and what it does. */
 export interface ShortcutHelp {
@@ -38,7 +38,7 @@ export const SHORTCUTS: readonly ShortcutHelp[] = [
   { key: "v", label: "V", description: "Show / hide velocity arrows" },
   { key: "f", label: "F", description: "Show / hide force arrows" },
   { key: "Escape", label: "Esc", description: "Deselect" },
-  ...PRESET_KEYS.map((name, i) => ({ key: String(i + 1), label: String(i + 1), description: `Load ${name}` })),
+  ...PRESET_KEYS.map((preset, i) => ({ key: String(i + 1), label: String(i + 1), description: `Load ${preset.name}` })),
 ]
 
 /** The action a key press triggers, or null if it is not a shortcut. */
