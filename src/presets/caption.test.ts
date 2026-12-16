@@ -31,7 +31,7 @@ describe("sceneCaption", () => {
 
   it("says Modified once the Scene differs from its Preset's start", () => {
     expect(sceneCaption(byName("Sun & Earth"), true)).toBe(
-      "Modified · 1 s ≈ 18 days · distances and periods to scale; bodies enlarged",
+      "Modified · Scale still applies, values no longer match reality",
     )
     expect(sceneCaption(byName("Binary stars"), true)).toBe("Modified")
   })

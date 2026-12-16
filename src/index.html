@@ -27,13 +27,20 @@
             <form class="edit-body mt-3" hidden novalidate>
               <div class="edit-row">
                 <label for="edit-mass" class="form-label">Mass</label>
-                <input id="edit-mass" class="form-control form-control-sm" type="number" min="0" step="any" data-edit="mass">
-                <span class="unit"></span>
+                <div class="mass-entry">
+                  <input id="edit-mass" class="form-control form-control-sm" type="number" min="0" step="any" data-edit="mass">
+                  <span class="mass-power" hidden>
+                    <span aria-hidden="true">× 10^</span>
+                    <input class="form-control form-control-sm" type="number" step="1" data-edit="exponent"
+                      aria-label="Mass exponent (power of ten)">
+                  </span>
+                </div>
+                <span class="unit" data-unit="mass">u</span>
               </div>
               <div class="edit-row">
                 <label for="edit-speed" class="form-label">Speed</label>
                 <input id="edit-speed" class="form-control form-control-sm" type="number" min="0" step="any" data-edit="speed">
-                <span class="unit">px/s</span>
+                <span class="unit" data-unit="speed">px/s</span>
               </div>
               <div class="edit-row">
                 <label for="edit-direction" class="form-label">Direction</label>
