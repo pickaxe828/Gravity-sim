@@ -28,4 +28,15 @@ describe("sceneCaption", () => {
     ILLUSTRATIVE_PRESETS.forEach(p => expect(sceneCaption(p)).toBeNull())
     expect(sceneCaption(null)).toBeNull()
   })
+
+  it("says Modified once the Scene differs from its Preset's start", () => {
+    expect(sceneCaption(byName("Sun & Earth"), true)).toBe(
+      "Modified · 1 s ≈ 18 days · distances and periods to scale; bodies enlarged",
+    )
+    expect(sceneCaption(byName("Binary stars"), true)).toBe("Modified")
+  })
+
+  it("never says Modified before a Preset is loaded", () => {
+    expect(sceneCaption(null, true)).toBeNull()
+  })
 })

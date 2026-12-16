@@ -70,6 +70,28 @@ button {
 // Keep the canvas at its 75% width; without this, long panel text widens the panel and shrinks the canvas.
 .canva {
   flex-shrink: 0;
+  position: relative;
+}
+
+.edit-body {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 0.25rem 0.5rem;
+  align-items: center;
+
+  .edit-row {
+    display: contents;
+  }
+
+  .form-label {
+    margin: 0;
+    color: var(--bs-secondary-color);
+  }
+
+  .unit {
+    min-width: 2.5rem;
+    color: var(--bs-secondary-color);
+  }
 }
 
 // Preset buttons fill the panel width; the global button margin would push them past its edge.
@@ -77,11 +99,7 @@ button {
   margin: 0;
 }
 
-// The canvas caption sits over the canvas's bottom-left corner.
-.canva {
-  position: relative;
-}
-
+// The canvas caption sits over the canvas's bottom-left corner (.canva is position: relative).
 .scene-caption {
   position: absolute;
   left: 0.8rem;
