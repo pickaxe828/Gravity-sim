@@ -12,10 +12,14 @@
       <div class="canva w-75"></div>
       <div class="panel d-flex flex-column flex-fill">
         <div class="control-panel flex-column flex-fill flex-grow-1 w-100">
-          <div class="input-group mb-3">
-            <span class="input-group-text">Mass:</span>
-            <input type="text" class="form-control">
-          </div>
+          <section class="selection-panel">
+            <h2 class="h6">Selected body</h2>
+            <p class="no-selection text-body-secondary">Click a body to select it.</p>
+            <dl class="readouts" hidden></dl>
+          </section>
+          <p class="hint text-body-secondary small">
+            Pause, then drag a body to move it. Grabbing a body while it runs pauses the simulation.
+          </p>
         </div>
         <div class="pause-panel d-inline-flex w-100">
           <button class="pause-button btn btn-secondary w-100">

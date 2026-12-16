@@ -6,11 +6,10 @@ import { integrate, sumForces, type BodyState, type Vec2 } from "../physics/phys
 const debugArrowScale = 20
 const trailSize = 5
 const trailLength = 200
+const selectionMinDiameter = 10
 
-/** A Body on screen: its physical state plus what is needed to draw and drag it. */
+/** A Body on screen: its physical state plus what is needed to draw it. */
 export class Body implements BodyState {
-  public dragging = false
-  public dragOffset = { x: 0, y: 0 }
   /** The pull of each other Body, from the latest step (drawn as debug arrows). */
   public forces: p5.Vector[] = []
   public netForce = new p5.Vector()
@@ -26,7 +25,6 @@ export class Body implements BodyState {
 
   /** Apply the forces from the other Bodies, then advance one step. */
   public update(forces: Vec2[]) {
-    this.dragUpdate()
     this.forces = forces.map(f => this.p.createVector(f.x, f.y))
     const netForce = sumForces(forces)
     this.netForce = this.p.createVector(netForce.x, netForce.y)
@@ -35,10 +33,6 @@ export class Body implements BodyState {
     this.velocity.set(next.velocity.x, next.velocity.y)
     this.position.set(next.position.x, next.position.y)
     this.positionHistory.push(this.position.copy())
-  }
-
-  public updateEditing() {
-    this.dragUpdate()
   }
 
   public drawTrail() {
@@ -54,27 +48,22 @@ export class Body implements BodyState {
     })
   }
 
-  public draw() {
+  public draw(selected = false) {
     this.drawTrail()
     this.p.ellipse(this.position.x, this.position.y, this.mass, this.mass)
+    if (selected) this.drawSelectionOutline()
   }
 
-  public dragUpdate() {
-    //check if mouse is over the ellipse
-    if (this.p.mouseIsPressed && !this.dragging && this.p.dist(this.position.x, this.position.y, this.p.mouseX, this.p.mouseY) < this.mass) {
-      this.dragging = true
-      this.dragOffset = {
-        x: this.position.x - this.p.mouseX,
-        y: this.position.y - this.p.mouseY
-      }
-    }
-    if (!this.p.mouseIsPressed) {
-      this.dragging = false
-    }
-    if (this.dragging) {
-      this.position.x = this.p.mouseX + this.dragOffset.x
-      this.position.y = this.p.mouseY + this.dragOffset.y
-    }
+  private drawSelectionOutline() {
+    const gap = 6
+    // Keep the outline visible around Bodies too small to see.
+    const diameter = Math.max(this.mass, selectionMinDiameter) + gap * 2
+    this.p.push()
+    this.p.noFill()
+    this.p.stroke(255, 193, 7)
+    this.p.strokeWeight(2)
+    this.p.ellipse(this.position.x, this.position.y, diameter, diameter)
+    this.p.pop()
   }
 
   public drawDebug(p: p5, debug: boolean = false, debugText: boolean = false) {

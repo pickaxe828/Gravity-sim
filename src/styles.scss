@@ -14,10 +14,38 @@ body,
   background: var(--bs-secondary-bg);
 }
 
-button, .input-group {
+button {
   margin: 0.5rem 0.8rem;
 }
 
 .pause-panel {
   border-top: 2px solid var(--bs-border-color);
+}
+
+.control-panel {
+  padding: 0.8rem;
+  min-width: 0;
+}
+
+.readouts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.25rem 0.75rem;
+  margin: 0;
+
+  dt {
+    font-weight: normal;
+    color: var(--bs-secondary-color);
+  }
+
+  dd {
+    margin: 0;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+}
+
+.hint {
+  margin-top: 1rem;
 }
