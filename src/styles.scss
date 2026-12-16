@@ -21,3 +21,19 @@ button, .input-group {
 .pause-panel {
   border-top: 2px solid var(--bs-border-color);
 }
+.debug-panel {
+  margin: 0.5rem 0.8rem;
+}
+
+.arrow-legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.arrow-swatch {
+  display: inline-block;
+  width: 1.5rem;
+  height: 0.25rem;
+  border-radius: 1px;
+}
