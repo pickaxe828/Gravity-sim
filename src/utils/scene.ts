@@ -29,11 +29,8 @@ export class Scene {
     this.bodies.forEach((body, i) => body.update(forces[i]))
   }
 
-  public updateEditing() {
-    this.bodies.forEach(body => body.updateEditing())
-  }
-
-  public draw() {
-    this.bodies.forEach(body => body.draw())
+  /** Draw every Body, outlining the selected one. */
+  public draw(selected: Body | null = null) {
+    this.bodies.forEach(body => body.draw(body === selected))
   }
 }
