@@ -71,3 +71,8 @@ button {
 .canva {
   flex-shrink: 0;
 }
+
+// Preset buttons fill the panel width; the global button margin would push them past its edge.
+.preset-panel button {
+  margin: 0;
+}

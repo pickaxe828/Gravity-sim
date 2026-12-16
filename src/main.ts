@@ -8,11 +8,16 @@ import { Interaction } from "./interaction/interaction"
 import { bodyReadouts } from "./interaction/readouts"
 import { DebugOverlay, type ArrowGroup } from "./debug/overlay"
 import { BACKGROUND } from "./render/colours"
+import { ILLUSTRATIVE_PRESETS, PresetLoader, type Preset } from "./presets/presets"
+import type { BodyState } from "./physics/physics"
 
 /** Selection, pause and drag state. Later tickets (editing, keyboard shortcuts) act on this too. */
 export const interaction = new Interaction()
 
 const scene = new Scene()
+
+/** Remembers the last loaded Preset, so Reset can return to its start. */
+const presets = new PresetLoader()
 
 /** Which debug arrows are drawn. Flip it with `debugOverlay.toggle(...)`; the panel follows. */
 export const debugOverlay = new DebugOverlay()
@@ -76,6 +81,47 @@ function renderReadouts(scene: Scene) {
   })
 }
 
+const presetList = document.getElementsByClassName("preset-list")[0] as HTMLElement
+const resetBtn = document.getElementsByClassName("reset-button")[0] as HTMLButtonElement
+
+/** Replace the Scene with these Body states; the selection goes, as its Body is gone. Set once p5 is ready. */
+let replaceScene: (states: BodyState[]) => void = () => {}
+/** Centre of the canvas, where Presets are placed. */
+let sceneCentre = () => ({ x: 0, y: 0 })
+
+/** Show which Preset is loaded, and allow Reset once one is. */
+function renderPresets() {
+  presetList.querySelectorAll<HTMLButtonElement>("button").forEach((button, i) => {
+    const active = ILLUSTRATIVE_PRESETS[i] === presets.current
+    button.classList.toggle("active", active)
+    button.setAttribute("aria-pressed", String(active))
+  })
+  resetBtn.disabled = presets.current === null
+}
+
+/** Load a Preset, replacing the Scene. Keyboard shortcuts (#13) call this too. */
+export function loadPreset(preset: Preset) {
+  replaceScene(presets.load(preset, sceneCentre()))
+  renderPresets()
+}
+
+/** Return to the start of the last loaded Preset, discarding edits. Does nothing if none has been loaded. */
+export function resetScene() {
+  const start = presets.reset(sceneCentre())
+  if (start) replaceScene(start)
+}
+
+presetList.replaceChildren(...ILLUSTRATIVE_PRESETS.map(preset => {
+  const button = document.createElement("button")
+  button.type = "button"
+  button.className = "btn btn-outline-primary btn-sm"
+  button.textContent = preset.name
+  button.addEventListener("click", () => loadPreset(preset))
+  return button
+}))
+resetBtn.addEventListener("click", resetScene)
+renderPresets()
+
 new p5(p5Instance => {
   const p = p5Instance as unknown as p5
   
@@ -91,6 +137,14 @@ new p5(p5Instance => {
     const canvas = p.createCanvas(width, height)
     // Presses only count on the canvas, so the panel's buttons don't change the selection.
     canvas.mousePressed(() => interaction.press(pointer(), scene.bodies))
+    sceneCentre = () => ({ x: width / 2, y: height / 2 })
+    replaceScene = states => {
+      interaction.release()
+      interaction.selected = null
+      scene.bodies = states.map(s =>
+        new Body(p, s.mass, p.createVector(s.position.x, s.position.y), p.createVector(s.velocity.x, s.velocity.y)))
+    }
+    // Starting Scene until a Real-data preset becomes the default (#10).
     scene.bodies = [
       new Body(p, 250, p.createVector(width / 2, height / 2)),
       new Body(p, 10, p.createVector(width / 2, height / 2 - 300), p.createVector(2, 0)),
