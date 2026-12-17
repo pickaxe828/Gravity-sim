@@ -83,6 +83,66 @@ const slingshot: Preset = {
   ],
 }
 
+/** Speed for a circular orbit of separation `r` round total mass `mass`, softened as the physics does. */
+function circularSpeed(G: number, mass: number, r: number): number {
+  return Math.sqrt((G * mass * r * r) / Math.hypot(r, DEFAULT_SOFTENING) ** 3)
+}
+
+/**
+ * A central Body of `centralMass` at rest at the origin, followed by `others` (placed and moving relative to it),
+ * all shifted into the frame of their centre of mass: the centre of mass sits at the origin and stays put, and
+ * every Body keeps its position and velocity relative to the central one.
+ */
+function balanced(centralMass: number, others: readonly BodyState[]): BodyState[] {
+  const all: BodyState[] = [{ mass: centralMass, position: { x: 0, y: 0 }, velocity: { x: 0, y: 0 } }, ...others]
+  const total = all.reduce((sum, b) => sum + b.mass, 0)
+  const mean = (f: (b: BodyState) => Vec2) =>
+    all.reduce((acc, b) => ({ x: acc.x + (b.mass * f(b).x) / total, y: acc.y + (b.mass * f(b).y) / total }), {
+      x: 0,
+      y: 0,
+    })
+  const centre = mean(b => b.position)
+  const drift = mean(b => b.velocity)
+  return all.map(b => ({
+    mass: b.mass,
+    position: { x: b.position.x - centre.x, y: b.position.y - centre.y },
+    velocity: { x: b.velocity.x - drift.x, y: b.velocity.y - drift.y },
+  }))
+}
+
+/**
+ * A planet circles a star while a moon circles the planet. The values are made up: with real ones the Moon would sit
+ * inside the Earth's drawn disc. The planet is heavy (30% of the star) so its pull reaches far enough to hold a moon
+ * clear of its disc, and the moon goes round the opposite way to the planet (a retrograde moon, like Neptune's
+ * Triton), which stays on a near-circular orbit much closer to the edge of the planet's reach than a prograde one.
+ * The planet takes about 20 s to go round the star and the moon about 4 s to go round the planet.
+ */
+const starMass = 100
+const planetMass = 30
+const planetDistance = 290
+const moonMass = 0.1
+const moonDistance = 62
+const planetSpeed = circularSpeed(DEFAULT_G, starMass + planetMass, planetDistance)
+const moonSpeed = circularSpeed(DEFAULT_G, planetMass + moonMass, moonDistance)
+// The planet and moon are placed and moving relative to the star; `balanced` then puts the Scene's centre of mass
+// at the origin, at rest.
+const planet: BodyState = {
+  mass: planetMass,
+  position: { x: planetDistance, y: 0 },
+  velocity: { x: 0, y: -planetSpeed },
+}
+const moon: BodyState = {
+  mass: moonMass,
+  position: { x: planetDistance + moonDistance, y: 0 },
+  velocity: { x: 0, y: -planetSpeed + moonSpeed },
+}
+const starPlanetMoon: Preset = {
+  name: "Star, planet & moon",
+  kind: "illustrative",
+  G: DEFAULT_G,
+  bodies: balanced(starMass, [planet, moon]),
+}
+
 /** A real orbiting Body: its mass, mean distance from the central Body and starting angle round it. */
 interface RealOrbiter {
   /** Real mass, in kg. */
@@ -113,8 +173,8 @@ const G_REAL = 6.674e-11
  * A Real-data preset of Bodies on circular orbits round a central one, with real masses and distances.
  * G is the real gravitational constant converted by the Scale, so each orbit's period comes out of the physics
  * rather than being set: a Body twice as far out takes about 2.8 times as long, as Kepler's third law says.
- * Each orbiter starts at the circular speed for its distance (softened as the physics does), and the central Body
- * starts with the opposite momentum, so the Scene's centre of mass stays put.
+ * Each orbiter starts at the circular speed for its distance from the central Body (softened as the physics does),
+ * and the Scene's centre of mass stays put.
  */
 function realSystem(system: RealSystem): RealDataPreset {
   const outer = Math.max(...system.orbiters.map(o => o.distanceM))
@@ -128,7 +188,7 @@ function realSystem(system: RealSystem): RealDataPreset {
   const orbiters = system.orbiters.map(o => {
     const mass = o.kg / scale.kgPerMassUnit
     const r = o.distanceM / scale.metresPerPx
-    const speed = Math.sqrt((G * (system.centralMass + mass) * r * r) / Math.hypot(r, DEFAULT_SOFTENING) ** 3)
+    const speed = circularSpeed(G, system.centralMass + mass, r)
     const angle = (o.angleDeg * Math.PI) / 180
     // Screen y points down, so anticlockwise on screen is negative y.
     const along = { x: Math.cos(angle), y: -Math.sin(angle) }
@@ -138,20 +198,7 @@ function realSystem(system: RealSystem): RealDataPreset {
       velocity: { x: speed * along.y, y: -speed * along.x },
     }
   })
-  const momentum = orbiters.reduce(
-    (sum, b) => ({ x: sum.x + b.mass * b.velocity.x, y: sum.y + b.mass * b.velocity.y }),
-    { x: 0, y: 0 },
-  )
-  const moment = orbiters.reduce(
-    (sum, b) => ({ x: sum.x + b.mass * b.position.x, y: sum.y + b.mass * b.position.y }),
-    { x: 0, y: 0 },
-  )
-  const central: BodyState = {
-    mass: system.centralMass,
-    position: { x: -moment.x / system.centralMass, y: -moment.y / system.centralMass },
-    velocity: { x: -momentum.x / system.centralMass, y: -momentum.y / system.centralMass },
-  }
-  return { name: system.name, kind: "real-data", G, scale, bodies: [central, ...orbiters] }
+  return { name: system.name, kind: "real-data", G, scale, bodies: balanced(system.centralMass, orbiters) }
 }
 
 /**
@@ -178,7 +225,7 @@ const innerPlanets = realSystem({
 export const REAL_DATA_PRESETS: readonly RealDataPreset[] = [innerPlanets]
 
 /** The Illustrative presets offered in the panel, in display order. */
-export const ILLUSTRATIVE_PRESETS: readonly IllustrativePreset[] = [binaryStars, figure8, slingshot]
+export const ILLUSTRATIVE_PRESETS: readonly IllustrativePreset[] = [starPlanetMoon, binaryStars, figure8, slingshot]
 
 /**
  * Every Preset, in the one order the app uses: the panel lists them this way and the number keys 1, 2, 3, …

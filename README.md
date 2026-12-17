@@ -20,9 +20,10 @@ A Preset is a named starting Scene. Pick one from the **Presets** list in the si
 | Key | Preset | Kind |
 | --- | --- | --- |
 | 1 | Inner planets | Real-data preset |
-| 2 | Binary stars | Illustrative preset |
-| 3 | Figure-8 | Illustrative preset |
-| 4 | Slingshot | Illustrative preset |
+| 2 | Star, planet & moon | Illustrative preset |
+| 3 | Binary stars | Illustrative preset |
+| 4 | Figure-8 | Illustrative preset |
+| 5 | Slingshot | Illustrative preset |
 
 **Real-data presets** are built from measured masses and distances, and carry a **Scale** that maps simulation
 quantities back to real ones. Inner planets puts Mercury, Venus, the Earth and Mars round the Sun on circular orbits,
@@ -32,8 +33,9 @@ period (Mercury 88 days, Mars 687 days) comes out of the physics. The caption on
 Distances, masses and periods are to Scale, but **bodies are drawn enlarged**: at true size the Sun and the planets would
 be far smaller than a pixel. Readouts and edit fields use real units (kg, km/s, m/s², N).
 
-**Illustrative presets** use made-up values chosen to demonstrate an idea (a stable binary orbit, the three-body
-figure-of-eight, a gravity assist) and have no Scale. They show simulation units instead: mass in `u`, speed in
+**Illustrative presets** use made-up values chosen to demonstrate an idea (a moon riding along with its planet, a stable
+binary orbit, the three-body figure-of-eight, a gravity assist) and have no Scale. Star, planet & moon is illustrative
+because the real Earth and Moon don't fit one Scale with the Sun: the Moon would sit inside the Earth's drawn disc. They show simulation units instead: mass in `u`, speed in
 `px/s`, acceleration in `px/s²`, force in `u`.
 
 Once you move or edit a Body, the Scene is a **Modified scene** and the caption says so. For a Real-data preset it reads
@@ -67,7 +69,7 @@ Press the **?** button next to Pause to see these in the app.
 | <kbd>V</kbd> | Show / hide velocity arrows |
 | <kbd>F</kbd> | Show / hide force arrows |
 | <kbd>Esc</kbd> | Deselect |
-| <kbd>1</kbd>–<kbd>4</kbd> | Load Inner planets, Binary stars, Figure-8, Slingshot |
+| <kbd>1</kbd>–<kbd>5</kbd> | Load Inner planets, Star, planet & moon, Binary stars, Figure-8, Slingshot |
 
 Shortcuts are ignored while you type in an edit field, while a key is held down, and with
 <kbd>Ctrl</kbd>, <kbd>Cmd</kbd> or <kbd>Alt</kbd>.
