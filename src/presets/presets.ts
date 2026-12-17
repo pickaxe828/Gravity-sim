@@ -83,89 +83,99 @@ const slingshot: Preset = {
   ],
 }
 
-interface RealPair {
-  name: string
-  /** Real masses of the central and orbiting Body, in kg. */
-  centralKg: number
-  orbitingKg: number
-  /** Real mean distance between them, in metres. */
+/** A real orbiting Body: its mass, mean distance from the central Body and starting angle round it. */
+interface RealOrbiter {
+  /** Real mass, in kg. */
+  kg: number
+  /** Real mean distance from the central Body, in metres. */
   distanceM: number
-  /** Real sidereal orbital period, in seconds. */
-  periodS: number
-  /** Mass the central Body is given in the Scene; the orbiting Body keeps the real ratio to it. */
+  /** Starting angle round the central Body, in degrees anticlockwise from +x on screen. */
+  angleDeg: number
+}
+
+interface RealSystem {
+  name: string
+  /** Real mass of the central Body, in kg. */
+  centralKg: number
+  /** Mass the central Body is given in the Scene, which sets its drawn size; every other Body keeps the real ratio. */
   centralMass: number
-  /** On-screen distance between them, in px. */
-  distancePx: number
-  /** How long one orbit takes on screen, in seconds. */
-  screenPeriodS: number
+  orbiters: readonly RealOrbiter[]
+  /** The farthest orbiter's distance on screen, in px; this sets how many metres one px stands for. */
+  outerDistancePx: number
+  /** Real seconds that pass during one second on screen. */
+  realSecondsPerScreenSecond: number
+}
+
+/** The gravitational constant, in m³ kg⁻¹ s⁻². */
+const G_REAL = 6.674e-11
+
+/**
+ * A Real-data preset of Bodies on circular orbits round a central one, with real masses and distances.
+ * G is the real gravitational constant converted by the Scale, so each orbit's period comes out of the physics
+ * rather than being set: a Body twice as far out takes about 2.8 times as long, as Kepler's third law says.
+ * Each orbiter starts at the circular speed for its distance (softened as the physics does), and the central Body
+ * starts with the opposite momentum, so the Scene's centre of mass stays put.
+ */
+function realSystem(system: RealSystem): RealDataPreset {
+  const outer = Math.max(...system.orbiters.map(o => o.distanceM))
+  const scale: Scale = {
+    metresPerPx: outer / system.outerDistancePx,
+    secondsPerStep: system.realSecondsPerScreenSecond / STEPS_PER_SECOND,
+    kgPerMassUnit: system.centralKg / system.centralMass,
+  }
+  const G = (G_REAL * scale.kgPerMassUnit * scale.secondsPerStep ** 2) / scale.metresPerPx ** 3
+
+  const orbiters = system.orbiters.map(o => {
+    const mass = o.kg / scale.kgPerMassUnit
+    const r = o.distanceM / scale.metresPerPx
+    const speed = Math.sqrt((G * (system.centralMass + mass) * r * r) / Math.hypot(r, DEFAULT_SOFTENING) ** 3)
+    const angle = (o.angleDeg * Math.PI) / 180
+    // Screen y points down, so anticlockwise on screen is negative y.
+    const along = { x: Math.cos(angle), y: -Math.sin(angle) }
+    return {
+      mass,
+      position: { x: r * along.x, y: r * along.y },
+      velocity: { x: speed * along.y, y: -speed * along.x },
+    }
+  })
+  const momentum = orbiters.reduce(
+    (sum, b) => ({ x: sum.x + b.mass * b.velocity.x, y: sum.y + b.mass * b.velocity.y }),
+    { x: 0, y: 0 },
+  )
+  const moment = orbiters.reduce(
+    (sum, b) => ({ x: sum.x + b.mass * b.position.x, y: sum.y + b.mass * b.position.y }),
+    { x: 0, y: 0 },
+  )
+  const central: BodyState = {
+    mass: system.centralMass,
+    position: { x: -moment.x / system.centralMass, y: -moment.y / system.centralMass },
+    velocity: { x: -momentum.x / system.centralMass, y: -momentum.y / system.centralMass },
+  }
+  return { name: system.name, kind: "real-data", G, scale, bodies: [central, ...orbiters] }
 }
 
 /**
- * A Real-data preset of one Body on a circular orbit round another, with the real mass ratio, distance and period.
- * G is chosen from Kepler's third law, w² = G (M + m) / r³ (with r softened as the physics does), so the orbit takes
- * `screenPeriodS` seconds on screen; the Scale then maps that to the real period. The centre of mass stays put.
+ * The Sun with Mercury, Venus, the Earth and Mars at their real masses and mean distances, on circular orbits.
+ * One Earth year takes about 20 s on screen; the other periods follow from the physics (Mercury about 5 s,
+ * Mars about 38 s). The starting angles are spread out for clarity, not the planets' positions on any date.
+ * The Sun is given 100 mass units so it is drawn small enough to leave room for Mercury.
  */
-function realPair(pair: RealPair): RealDataPreset {
-  const kgPerMassUnit = pair.centralKg / pair.centralMass
-  const orbitingMass = pair.orbitingKg / kgPerMassUnit
-  const totalMass = pair.centralMass + orbitingMass
-  const periodSteps = pair.screenPeriodS * STEPS_PER_SECOND
-  const omega = (2 * Math.PI) / periodSteps
-  const softenedR = Math.hypot(pair.distancePx, DEFAULT_SOFTENING)
-  const G = (omega * omega * softenedR ** 3) / totalMass
-  const relativeSpeed = omega * pair.distancePx
-  // Each Body circles the centre of mass; the lighter one does nearly all the moving.
-  const centralShare = orbitingMass / totalMass
-  return {
-    name: pair.name,
-    kind: "real-data",
-    G,
-    scale: {
-      metresPerPx: pair.distanceM / pair.distancePx,
-      secondsPerStep: pair.periodS / periodSteps,
-      kgPerMassUnit,
-    },
-    bodies: [
-      {
-        mass: pair.centralMass,
-        position: { x: -pair.distancePx * centralShare, y: 0 },
-        velocity: { x: 0, y: relativeSpeed * centralShare },
-      },
-      {
-        mass: orbitingMass,
-        position: { x: pair.distancePx * (1 - centralShare), y: 0 },
-        velocity: { x: 0, y: -relativeSpeed * (1 - centralShare) },
-      },
-    ],
-  }
-}
-
-/** The Sun and the Earth: one sidereal year in about 20 s. */
-const sunAndEarth = realPair({
-  name: "Sun & Earth",
+const innerPlanets = realSystem({
+  name: "Inner planets",
   centralKg: 1.989e30,
-  orbitingKg: 5.972e24,
-  distanceM: 1.496e11,
-  periodS: 365.256 * DAY,
-  centralMass: 250,
-  distancePx: 320,
-  screenPeriodS: 20,
-})
-
-/** The Earth and the Moon (real mass ratio about 81:1): one sidereal month in about 20 s. */
-const earthAndMoon = realPair({
-  name: "Earth & Moon",
-  centralKg: 5.972e24,
-  orbitingKg: 7.342e22,
-  distanceM: 3.844e8,
-  periodS: 27.322 * DAY,
-  centralMass: 250,
-  distancePx: 300,
-  screenPeriodS: 20,
+  centralMass: 100,
+  orbiters: [
+    { kg: 3.301e23, distanceM: 5.791e10, angleDeg: 0 },
+    { kg: 4.867e24, distanceM: 1.0821e11, angleDeg: 200 },
+    { kg: 5.972e24, distanceM: 1.496e11, angleDeg: 100 },
+    { kg: 6.417e23, distanceM: 2.2794e11, angleDeg: 300 },
+  ],
+  outerDistancePx: 320,
+  realSecondsPerScreenSecond: (365.256 * DAY) / 20,
 })
 
 /** The Real-data presets offered in the panel, in display order; the first loads at start. */
-export const REAL_DATA_PRESETS: readonly RealDataPreset[] = [sunAndEarth, earthAndMoon]
+export const REAL_DATA_PRESETS: readonly RealDataPreset[] = [innerPlanets]
 
 /** The Illustrative presets offered in the panel, in display order. */
 export const ILLUSTRATIVE_PRESETS: readonly IllustrativePreset[] = [binaryStars, figure8, slingshot]

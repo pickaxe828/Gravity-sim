@@ -18,13 +18,13 @@ describe("keyboard shortcuts", () => {
     expect(press("Escape")).toEqual({ type: "deselect" })
   })
 
-  it("1–5 load Sun & Earth, Earth & Moon, Binary stars, Figure-8 and Slingshot", () => {
-    const loaded = ["1", "2", "3", "4", "5"].map(key => {
+  it("1–4 load Inner planets, Binary stars, Figure-8 and Slingshot", () => {
+    const loaded = ["1", "2", "3", "4"].map(key => {
       const action = press(key)
       return action?.type === "loadPreset" ? action.preset.name : action
     })
-    expect(loaded).toEqual(["Sun & Earth", "Earth & Moon", "Binary stars", "Figure-8", "Slingshot"])
-    expect(press("6")).toBeNull()
+    expect(loaded).toEqual(["Inner planets", "Binary stars", "Figure-8", "Slingshot"])
+    expect(press("5")).toBeNull()
   })
 
   it("number keys load the Presets in the panel's order", () => {
@@ -71,11 +71,10 @@ describe("shortcut help list", () => {
       ["V", "Show / hide velocity arrows"],
       ["F", "Show / hide force arrows"],
       ["Esc", "Deselect"],
-      ["1", "Load Sun & Earth"],
-      ["2", "Load Earth & Moon"],
-      ["3", "Load Binary stars"],
-      ["4", "Load Figure-8"],
-      ["5", "Load Slingshot"],
+      ["1", "Load Inner planets"],
+      ["2", "Load Binary stars"],
+      ["3", "Load Figure-8"],
+      ["4", "Load Slingshot"],
     ])
   })
 

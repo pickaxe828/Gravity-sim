@@ -138,7 +138,7 @@ new p5(p5Instance => {
       scene.bodies = states.map(s =>
         new Body(p, s.mass, p.createVector(s.position.x, s.position.y), p.createVector(s.velocity.x, s.velocity.y)))
     }
-    // The first Real-data preset (Sun & Earth) is the starting Scene.
+    // The first Real-data preset (Inner planets) is the starting Scene.
     loadPreset(REAL_DATA_PRESETS[0])
   }
 

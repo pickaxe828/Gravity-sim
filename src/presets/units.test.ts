@@ -2,13 +2,13 @@ import { describe, expect, it } from "vitest"
 import { fromScientific, scientific, unitsFor } from "./units"
 import { REAL_DATA_PRESETS } from "./presets"
 
-const sunAndEarth = REAL_DATA_PRESETS[0]
-const earth = sunAndEarth.bodies[1]
+const innerPlanets = REAL_DATA_PRESETS[0]
+const earth = innerPlanets.bodies[3]
 
 describe("unitsFor a Real-data preset", () => {
-  const units = unitsFor(sunAndEarth.scale)
+  const units = unitsFor(innerPlanets.scale)
 
-  it("shows the Earth's mass in Sun & Earth as about 5.97 × 10^24 kg", () => {
+  it("shows the Earth's mass in Inner planets as about 5.97 × 10^24 kg", () => {
     expect(units.mass.unit).toBe("kg")
     const { mantissa, exponent } = scientific(units.mass.show(earth.mass))
     expect(exponent).toBe(24)

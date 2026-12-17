@@ -20,15 +20,15 @@ describe("bodyReadouts", () => {
     expect(bodyReadouts([light, heavy], light, 1, 0).find(r => r.label === "Speed")?.value).toBe(300)
   })
 
-  it("reports the Earth's speed in Sun & Earth as about 29.8 km/s, and its pull in real units", () => {
-    const sunAndEarth = REAL_DATA_PRESETS[0]
-    const [, earth] = sunAndEarth.bodies
-    const readouts = bodyReadouts(sunAndEarth.bodies, earth, sunAndEarth.G, undefined, unitsFor(sunAndEarth.scale))
+  it("reports the Earth's speed in Inner planets as about 29.8 km/s, and its pull in real units", () => {
+    const innerPlanets = REAL_DATA_PRESETS[0]
+    const earth = innerPlanets.bodies[3]
+    const readouts = bodyReadouts(innerPlanets.bodies, earth, innerPlanets.G, undefined, unitsFor(innerPlanets.scale))
 
     const speed = readouts.find(r => r.label === "Speed")!
     expect(speed.unit).toBe("km/s")
     expect(speed.value).toBeCloseTo(29.8, 1)
-    // The Sun pulls the Earth at about 5.9 mm/s², a force of about 3.5 × 10^22 N.
+    // The Sun pulls the Earth at about 5.9 mm/s², a force of about 3.5 × 10^22 N; the other planets barely add to it.
     const acceleration = readouts.find(r => r.label === "Acceleration")!
     expect(acceleration.unit).toBe("m/s²")
     expect(acceleration.value).toBeCloseTo(0.00593, 4)
