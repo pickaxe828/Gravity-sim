@@ -5,7 +5,7 @@ Load a Preset, watch the orbits, then pause, drag and edit Bodies to see how the
 
 **Live site: https://pickaxe828.github.io/Gravity-sim/**
 
-![The simulator running the Sun & Earth preset, with the Sun selected and its readouts in the side panel](docs/screenshot.png)
+![The simulator running the Inner planets preset, with the Earth selected and its readouts in the side panel](docs/screenshot.png)
 
 Written with [p5.js](https://p5js.org/), TypeScript and [Vite](https://vite.dev/).
 The words used here (Body, Scene, Preset, Scale, …) have exact meanings, defined in [GLOSSARY.md](GLOSSARY.md).
@@ -15,21 +15,21 @@ The words used here (Body, Scene, Preset, Scale, …) have exact meanings, defin
 ### Presets
 
 A Preset is a named starting Scene. Pick one from the **Presets** list in the side panel (or press its number key);
-**Reset** returns to the start of the last Preset you loaded. The simulator opens on Sun & Earth.
+**Reset** returns to the start of the last Preset you loaded. The simulator opens on Inner planets.
 
 | Key | Preset | Kind |
 | --- | --- | --- |
-| 1 | Sun & Earth | Real-data preset |
-| 2 | Earth & Moon | Real-data preset |
-| 3 | Binary stars | Illustrative preset |
-| 4 | Figure-8 | Illustrative preset |
-| 5 | Slingshot | Illustrative preset |
+| 1 | Inner planets | Real-data preset |
+| 2 | Binary stars | Illustrative preset |
+| 3 | Figure-8 | Illustrative preset |
+| 4 | Slingshot | Illustrative preset |
 
-**Real-data presets** are built from measured masses, distances and orbital periods, and carry a **Scale** that maps
-simulation quantities back to real ones. Sun & Earth runs one year, and Earth & Moon one sidereal month, in about
-20 seconds on screen. The caption on the canvas shows the time Scale, for example
+**Real-data presets** are built from measured masses and distances, and carry a **Scale** that maps simulation
+quantities back to real ones. Inner planets puts Mercury, Venus, the Earth and Mars round the Sun on circular orbits,
+with one Earth year taking about 20 seconds on screen. Only the real gravitational constant is put in: each planet's
+period (Mercury 88 days, Mars 687 days) comes out of the physics. The caption on the canvas shows the time Scale, for example
 `1 s ≈ 18 days · distances and periods to scale; bodies enlarged`.
-Distances, masses and periods are to Scale, but **bodies are drawn enlarged**: at true size the Sun and the Earth would
+Distances, masses and periods are to Scale, but **bodies are drawn enlarged**: at true size the Sun and the planets would
 be far smaller than a pixel. Readouts and edit fields use real units (kg, km/s, m/s², N).
 
 **Illustrative presets** use made-up values chosen to demonstrate an idea (a stable binary orbit, the three-body
@@ -67,7 +67,7 @@ Press the **?** button next to Pause to see these in the app.
 | <kbd>V</kbd> | Show / hide velocity arrows |
 | <kbd>F</kbd> | Show / hide force arrows |
 | <kbd>Esc</kbd> | Deselect |
-| <kbd>1</kbd>–<kbd>5</kbd> | Load Sun & Earth, Earth & Moon, Binary stars, Figure-8, Slingshot |
+| <kbd>1</kbd>–<kbd>4</kbd> | Load Inner planets, Binary stars, Figure-8, Slingshot |
 
 Shortcuts are ignored while you type in an edit field, while a key is held down, and with
 <kbd>Ctrl</kbd>, <kbd>Cmd</kbd> or <kbd>Alt</kbd>.

@@ -130,7 +130,7 @@ describe("Illustrative presets", () => {
 
 describe("Every Preset", () => {
   it("is offered Real-data first, then Illustrative", () => {
-    expect(PRESETS.map(p => p.name)).toEqual(["Sun & Earth", "Earth & Moon", "Binary stars", "Figure-8", "Slingshot"])
+    expect(PRESETS.map(p => p.name)).toEqual(["Inner planets", "Binary stars", "Figure-8", "Slingshot"])
   })
 
   it.each(PRESETS.map(p => [p.name, p] as const))("%s starts with no Bodies overlapping", (_, p) => {

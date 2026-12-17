@@ -10,13 +10,13 @@ function preset(name: string): Preset {
 }
 
 /**
- * Runs the Preset until the orbiting Body (index 1) has swept one full turn around the central one (index 0),
+ * Runs the Preset until the Body at `index` has swept one full turn around the central one (index 0),
  * and returns how many physics steps that took, interpolating the final fraction of a step.
  */
-function stepsForOneOrbit(p: Preset): number {
+function stepsForOneOrbit(p: Preset, index: number): number {
   let bodies: BodyState[] = new PresetLoader().load(p, { x: 400, y: 300 })
   const angle = (b: readonly BodyState[]) =>
-    Math.atan2(b[1].position.y - b[0].position.y, b[1].position.x - b[0].position.x)
+    Math.atan2(b[index].position.y - b[0].position.y, b[index].position.x - b[0].position.x)
   let swept = 0
   let previous = angle(bodies)
   for (let i = 1; i < 100_000; i++) {
@@ -34,18 +34,16 @@ function stepsForOneOrbit(p: Preset): number {
   throw new Error("No full orbit")
 }
 
-describe("Sun & Earth", () => {
-  it("takes one sidereal year (365.256 days) of simulated time for Earth to go round the Sun", () => {
-    const p = preset("Sun & Earth")
-    const days = realSeconds(stepsForOneOrbit(p), p.scale!) / DAY
-    expect(Math.abs(days - 365.256) / 365.256).toBeLessThan(0.01)
-  })
-})
-
-describe("Earth & Moon", () => {
-  it("takes one sidereal month (27.322 days) of simulated time for the Moon to go round the Earth", () => {
-    const p = preset("Earth & Moon")
-    const days = realSeconds(stepsForOneOrbit(p), p.scale!) / DAY
-    expect(Math.abs(days - 27.322) / 27.322).toBeLessThan(0.01)
+describe("Inner planets", () => {
+  // Real sidereal periods. Only G and the Scale are set from real data; the periods come out of the physics.
+  it.each([
+    ["Mercury", 1, 87.969],
+    ["Venus", 2, 224.701],
+    ["the Earth", 3, 365.256],
+    ["Mars", 4, 686.98],
+  ] as const)("takes %s its real period of simulated time to go round the Sun", (_, index, realDays) => {
+    const p = preset("Inner planets")
+    const days = realSeconds(stepsForOneOrbit(p, index), p.scale!) / DAY
+    expect(Math.abs(days - realDays) / realDays).toBeLessThan(0.01)
   })
 })
