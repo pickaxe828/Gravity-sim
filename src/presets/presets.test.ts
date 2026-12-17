@@ -121,16 +121,39 @@ describe("Figure-8", () => {
   })
 })
 
+describe("Star, planet & moon", () => {
+  it("keeps the moon on a near-circular orbit clear of the planet while the planet circles the star", () => {
+    const start = new PresetLoader().load(preset("Star, planet & moon"), { x: 400, y: 300 })
+    const [star, planet, moon] = start
+    const moonDistance = distance(moon.position, planet.position)
+    const planetDistance = distance(planet.position, star.position)
+    const startCentre = centreOfMass(start)
+
+    // About five of the planet's orbits (20 s each at 60 steps/s), checked every 10 steps.
+    let bodies = start
+    for (let t = 0; t < 600; t++) {
+      bodies = run(bodies, 10)
+      const [s, p, m] = bodies
+      const r = distance(m.position, p.position)
+      expect(r / moonDistance).toBeGreaterThan(0.85)
+      expect(r / moonDistance).toBeLessThan(1.15)
+      expect(r).toBeGreaterThan(bodyRadius(p.mass) + bodyRadius(m.mass))
+      expect(distance(p.position, s.position) / planetDistance).toBeCloseTo(1, 1)
+      expect(distance(centreOfMass(bodies), startCentre)).toBeLessThan(1e-6)
+    }
+  })
+})
+
 describe("Illustrative presets", () => {
-  it("are Binary stars, Figure-8 and Slingshot", () => {
-    expect(ILLUSTRATIVE_PRESETS.map(p => p.name)).toEqual(["Binary stars", "Figure-8", "Slingshot"])
+  it("are Star, planet & moon, Binary stars, Figure-8 and Slingshot", () => {
+    expect(ILLUSTRATIVE_PRESETS.map(p => p.name)).toEqual(["Star, planet & moon", "Binary stars", "Figure-8", "Slingshot"])
     ILLUSTRATIVE_PRESETS.forEach(p => expect(p.kind).toBe("illustrative"))
   })
 })
 
 describe("Every Preset", () => {
   it("is offered Real-data first, then Illustrative", () => {
-    expect(PRESETS.map(p => p.name)).toEqual(["Inner planets", "Binary stars", "Figure-8", "Slingshot"])
+    expect(PRESETS.map(p => p.name)).toEqual(["Inner planets", "Star, planet & moon", "Binary stars", "Figure-8", "Slingshot"])
   })
 
   it.each(PRESETS.map(p => [p.name, p] as const))("%s starts with no Bodies overlapping", (_, p) => {
